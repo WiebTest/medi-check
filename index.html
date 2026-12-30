@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; manifest-src 'self'; worker-src 'self'">
+<meta name="referrer" content="no-referrer"><title>Medi-Check</title>
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#084b5a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Medi-Check">
+<style>:root{--tinte:#12313a;--leise:#4b626a;--grund:#eef4f5;--karte:#fff;--linie:#cfdde0;--haupt:#0b6478;--haupt-dunkel:#084b5a;--zart:#e1eff2;
+--r4:#b01818;--r4h:#fdeceb;--r3:#b34700;--r3h:#fff0e3;--r2:#7a5b00;--r2h:#fff8d9;--r1:#24568f;--r1h:#eaf2fc;--r0:#4f5560;--r0h:#eceef1;--rund:10px}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--tinte);background:var(--grund)}
+h1,h2,h3,p{margin:0}h1{font-size:1.45rem;line-height:1.25}h2{font-size:1.1rem}h3{font-size:1rem}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:42px;padding:.45rem .95rem;border-radius:8px;border:1px solid var(--linie);background:#fff;transition:background .15s,border-color .15s}
+button:hover{background:var(--zart);border-color:var(--haupt)}
+button.haupt{background:var(--haupt);border-color:var(--haupt);color:#fff;font-weight:600}button.haupt:hover{background:var(--haupt-dunkel)}
+button.gefahr{color:var(--r4);border-color:#e6b5b3}button.gefahr:hover{background:var(--r4h)}
+button.schlicht{border-color:transparent;background:transparent;color:var(--haupt);text-decoration:underline;text-underline-offset:3px;padding:.3rem .5rem}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+input,select,textarea{width:100%;min-height:42px;padding:.45rem .65rem;border:1px solid #8ba3aa;border-radius:8px;background:#fff}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--haupt);flex:none;margin:.15rem 0 0}
+label{display:block;font-weight:600;font-size:.92rem}label>input,label>select,label>textarea{margin-top:.25rem;font-weight:400;font-size:1rem}
+.hilfe{color:var(--leise);font-size:.88rem;font-weight:400}.fehler{color:var(--r4);font-weight:600}
+svg.sym{width:1.25em;height:1.25em;flex:none;vertical-align:-.25em}
+[hidden]{display:none!important}
+input[aria-invalid=true]{border:2px solid var(--r4);background:var(--r4h)}.wenn-falsch{display:none;font-size:.88rem}input[aria-invalid=true]~.wenn-falsch{display:block}
+/* Sperrbildschirm */
+#sperre{min-height:100vh;display:grid;place-items:center;padding:1rem}
+#sperre form{background:var(--karte);border:1px solid var(--linie);border-radius:14px;padding:1.75rem;width:min(460px,100%);display:grid;gap:1rem}
+.logo{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.25rem}.logo svg{width:30px;height:30px}
+body.verdeckt #app,body.verdeckt dialog{visibility:hidden}
+/* Aufbau */
+#app{display:grid;grid-template-columns:270px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
+#kopf{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;background:var(--haupt-dunkel);color:#fff;padding:.55rem 1.1rem}
+#kopf .logo{margin-right:auto}#kopf button{background:transparent;border-color:#5f94a1;color:#fff}#kopf button:hover{background:var(--haupt)}
+#menueknopf,#kurzlage{display:none}#menue{display:flex;flex-wrap:wrap;gap:.5rem}
+#leiste{background:var(--karte);border-right:1px solid var(--linie);padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+#leiste ul{list-style:none;margin:0;padding:0;display:grid;gap:.3rem}
+#leiste li button{width:100%;text-align:left;border-color:transparent;padding:.5rem .7rem;line-height:1.3}
+#leiste li button[aria-current=true]{background:var(--zart);border-color:var(--haupt)}
+#leiste small{display:block;color:var(--leise)}
+main{padding:1.1rem 1.3rem 3rem;min-width:0}
+.warnband{background:#fff;border:1px solid var(--linie);border-left:5px solid var(--haupt);border-radius:8px;padding:.55rem .85rem;font-size:.92rem;margin-bottom:1rem}
+.kopfzeile{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:.3rem}.kopfzeile h1{margin-right:auto;overflow-wrap:anywhere}
+.werte{color:var(--leise);margin-bottom:.8rem}
+.reiter{display:flex;flex-wrap:wrap;gap:.25rem;border-bottom:2px solid var(--linie);margin-bottom:1.1rem}
+.reiter button{border:0;background:transparent;border-radius:8px 8px 0 0;border-bottom:3px solid transparent;margin-bottom:-2px}.reiter button[aria-selected=true]{border-bottom-color:var(--haupt);font-weight:700;color:var(--haupt)}
+.zwei{display:grid;grid-template-columns:minmax(300px,5fr) minmax(0,7fr);gap:1.2rem;align-items:start}
+.karte{background:var(--karte);border:1px solid var(--linie);border-radius:var(--rund);padding:1rem}
+.stapel{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}.reihe{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+/* Suche */
+.suche{position:relative}.vorschlag{position:absolute;z-index:5;left:0;right:0;top:100%;margin:.25rem 0 0;padding:.3rem;list-style:none;background:#fff;border:1px solid var(--haupt);border-radius:8px;box-shadow:0 8px 24px #0b647833;max-height:360px;overflow:auto}
+.vorschlag li{padding:.5rem .6rem;border-radius:6px;cursor:pointer}.vorschlag li[aria-selected=true],.vorschlag li:hover{background:var(--zart)}.vorschlag small{display:block;color:var(--leise)}.vorschlag .frei{border-top:1px solid var(--linie)}
+/* Mittel */
+.mittel{border:1px solid var(--linie);border-radius:8px;background:#fff}.mittel>summary{cursor:pointer;padding:.6rem .8rem;display:flex;gap:.6rem;align-items:center;list-style:none}.mittel>summary::-webkit-details-marker{display:none}
+.mittel>summary div{min-width:0;margin-right:auto;overflow-wrap:anywhere}.mittel summary small{display:block;color:var(--leise)}.mittel summary .auf{color:var(--haupt);font-size:.88rem;text-decoration:underline}
+.mittel form{border-top:1px solid var(--linie);padding:.8rem;display:grid;gap:.7rem}
+.felder{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:.6rem}.felder.zeiten{grid-template-columns:repeat(4,minmax(0,1fr))}.felder.breit{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+/* Befunde */
+.lage{border-radius:var(--rund);padding:.9rem 1rem;display:flex;gap:.75rem;border:2px solid}.lage svg{width:32px;height:32px}.lage p{color:var(--tinte)}
+.s4{--f:var(--r4);--h:var(--r4h)}.s3{--f:var(--r3);--h:var(--r3h)}.s2{--f:var(--r2);--h:var(--r2h)}.s1{--f:var(--r1);--h:var(--r1h)}.s0,.sx{--f:var(--r0);--h:var(--r0h)}
+.lage{color:var(--f);background:var(--h);border-color:var(--f)}
+.befund{background:#fff;border:1px solid var(--linie);border-left:6px solid var(--f);border-radius:8px;padding:.75rem .9rem;display:grid;gap:.3rem}
+.marke{display:inline-flex;align-items:center;gap:.35rem;background:var(--h);color:var(--f);border-radius:99px;padding:.1rem .65rem;font-weight:700;font-size:.86rem;width:max-content;max-width:100%}
+.befund .stoffe{font-weight:700;font-size:1.03rem;overflow-wrap:anywhere}.befund .tun{background:var(--grund);border-radius:6px;padding:.45rem .65rem}.befund.blink{outline:3px solid #f0a500}
+.luecken{margin:.4rem 0 0;padding-left:1.2rem}.luecken li{margin:.2rem 0}
+/* Tabelle */
+.rollen{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--linie);padding:.4rem .55rem;text-align:left;vertical-align:top}th{background:var(--zart);font-size:.92rem}
+.gitter{width:auto}.gitter th{vertical-align:middle}.gitter th.nr,.gitter td{text-align:center;min-width:46px;vertical-align:middle}.gitter td.leer{background:#f6f8f9;color:#76868b}.gitter td button{min-height:38px;width:100%;padding:0;border:0;font-weight:800;background:var(--h);color:var(--f)}
+.legende{display:flex;flex-wrap:wrap;gap:.4rem .9rem;margin-top:.6rem;font-size:.9rem}.legende b{display:inline-block;min-width:26px;text-align:center;border-radius:5px;background:var(--h);color:var(--f);margin-right:.3rem}
+.haken{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.45rem .9rem;border:0;margin:0;padding:0}.haken label{display:flex;gap:.55rem;font-weight:400;font-size:1rem}
+fieldset{border:0;padding:0;margin:0}legend{float:left;font-weight:700;font-size:1.1rem;padding:0;margin-bottom:.5rem}
+.leerbild{text-align:center;padding:3rem 1rem;display:grid;gap:1rem;justify-items:center}
+dialog{border:1px solid var(--linie);border-radius:14px;padding:1.4rem;width:min(620px,calc(100vw - 2rem));color:inherit}dialog::backdrop{background:#08303a99}dialog .stapel{gap:1rem}dialog ul{margin:0;padding-left:1.2rem}
+#druck{display:none}
+@media (max-width:1050px){.zwei{grid-template-columns:minmax(0,1fr)}#kurzlage{display:flex;width:100%;text-align:left;align-items:center;margin-bottom:.8rem;padding:.6rem .8rem}#kurzlage svg{width:26px;height:26px}#kurzlage small{display:block;text-decoration:underline;color:var(--tinte)}}
+@media (max-width:760px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr}#leiste{border-right:0;border-bottom:1px solid var(--linie)}#leiste ul{max-height:190px;overflow:auto}main{padding:1rem .8rem 3rem}
+#kopf{padding:.45rem .8rem;position:sticky;top:0;z-index:6}#menueknopf{display:block}#menue{display:none;order:9;flex-basis:100%}#menue.offen{display:grid}#ergebnis{scroll-margin-top:70px}
+#sperre form{padding:1.25rem}.reiter{display:grid;grid-template-columns:1.2fr 1fr 1.1fr}.reiter button{padding:.4rem .2rem;font-size:.92rem;line-height:1.25}
+.kopfzeile h1{flex-basis:100%}button{min-height:44px}.haken label{padding:.3rem 0}.befund{padding:.7rem .75rem}}
+/* Nur Handy-Version */
+#handy{margin:1rem auto 0;width:min(460px,calc(100% - 2rem));background:var(--karte);border:2px solid var(--haupt);border-radius:14px;padding:1rem 1.25rem;display:grid;gap:.6rem}#handy ol{margin:0;padding-left:1.3rem}#handy+#sperre{min-height:0}body:has(#sperre[hidden]) #handy{display:none}
+#neu{position:fixed;z-index:9;left:.8rem;right:.8rem;bottom:.8rem;max-width:460px;margin:auto;background:var(--haupt-dunkel);color:#fff;border-radius:12px;padding:.7rem 1rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}#neu button{color:var(--tinte)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{@page{margin:14mm}body{background:#fff;font-size:10.5pt}#app,#sperre,#handy,#neu,dialog{display:none!important}#druck{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}#druck h1{font-size:16pt}#druck h2{font-size:12.5pt;margin-top:6px}.befund{break-inside:avoid;padding:5px 9px}tr{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body><noscript>Bitte JavaScript einschalten.</noscript>
+<script>
+'use strict';
+// Wirkstoffe, Markennamen und Kombinationspräparate.
+// Aufbau: Kennung | Anzeigename | Markennamen (Beispiele) | Eigenschaften (für die Prüfregeln)
+
+const WIRKSTOFF_LISTE = `
+# Schmerz und Entzündung
+ibuprofen|Ibuprofen|Nurofen, IbuHEXAL, Ibuflam, Dolormin, Ibu-ratiopharm, Ibu 400, Ibu 600|nsar
+diclofenac|Diclofenac (Tabletten)|Voltaren, Diclo|nsar
+naproxen|Naproxen|Aleve, Dolormin für Frauen|nsar
+ketoprofen|Ketoprofen / Dexketoprofen|Gabrilen, Sympal|nsar
+indometacin|Indometacin|Indomet|nsar
+meloxicam|Meloxicam|Mobec|nsar
+piroxicam|Piroxicam|Pirox|nsar
+etoricoxib|Etoricoxib|Arcoxia|coxib
+celecoxib|Celecoxib|Celebrex|coxib sulfa_verwandt
+ass100|Acetylsalicylsäure niedrig dosiert (ASS 75–300 mg)|ASS 100, Aspirin protect, Godamed, HerzASS|ass_low tah
+ass500|Acetylsalicylsäure Schmerzdosis (ab 500 mg)|Aspirin, ASS 500|ass_hoch
+paracetamol|Paracetamol|ben-u-ron, Paracetamol-ratiopharm, Perfalgan|
+metamizol|Metamizol|Novalgin, Novaminsulfon, Berlosin|kmtox
+tramadol|Tramadol|Tramal, Tramadolor|opioid serotonerg krampf
+tilidin|Tilidin/Naloxon|Valoron N|opioid
+morphin|Morphin|MST, Sevredol, Capros|opioid
+oxycodon|Oxycodon|Oxygesic|opioid opioid_3a4
+hydromorphon|Hydromorphon|Palladon, Jurnista|opioid
+fentanyl|Fentanyl (Pflaster u. a.)|Durogesic, Fentanyl-Pflaster|opioid opioid_3a4 serotonerg_schwach
+buprenorphin|Buprenorphin|Norspan, Transtec, Temgesic, Subutex|opioid opioid_3a4
+tapentadol|Tapentadol|Palexia|opioid serotonerg krampf
+methadon|Methadon / Levomethadon|Polamidon, Methaddict|opioid opioid_3a4 qt serotonerg_schwach
+codein|Codein|Bronchicum Mono Codein|opioid
+dihydrocodein|Dihydrocodein|Paracodin, DHC|opioid
+naltrexon|Naltrexon|Adepend, Nemexin|
+sumatriptan|Sumatriptan|Imigran|triptan
+rizatriptan|Rizatriptan|Maxalt|triptan
+zolmitriptan|Zolmitriptan|AscoTop|triptan
+naratriptan|Naratriptan|Formigran, Naramig|triptan
+
+# Blutgerinnung
+phenprocoumon|Phenprocoumon|Marcumar, Falithrom|vka
+warfarin|Warfarin|Coumadin|vka
+apixaban|Apixaban|Eliquis|doak doak_xa
+rivaroxaban|Rivaroxaban|Xarelto|doak doak_xa
+edoxaban|Edoxaban|Lixiana|doak doak_xa
+dabigatran|Dabigatran|Pradaxa|doak
+enoxaparin|Enoxaparin|Clexane, Inhixa|antikoag heparin
+heparin|Heparin (Spritze/Infusion)|Heparin-Natrium, Certoparin, Mono-Embolex|antikoag heparin
+clopidogrel|Clopidogrel|Plavix, Iscover|tah tah_stark
+prasugrel|Prasugrel|Efient|tah tah_stark
+ticagrelor|Ticagrelor|Brilique|tah tah_stark
+
+# Herz, Kreislauf
+ramipril|Ramipril|Delix|acei
+enalapril|Enalapril|Xanef|acei
+lisinopril|Lisinopril|Acerbon|acei
+captopril|Captopril|Lopirin|acei
+perindopril|Perindopril|Coversum|acei
+candesartan|Candesartan|Atacand, Blopress|arb
+valsartan|Valsartan|Diovan, Provas|arb
+losartan|Losartan|Lorzaar|arb
+telmisartan|Telmisartan|Micardis, Kinzal|arb
+olmesartan|Olmesartan|Votum, Olmetec|arb
+irbesartan|Irbesartan|Aprovel, Karvea|arb
+sacubitril|Sacubitril/Valsartan|Entresto|arni
+aliskiren|Aliskiren|Rasilez|raas
+metoprolol|Metoprolol|Beloc-Zok, Metohexal, Metoprololsuccinat|bb_sel bb_2d6
+bisoprolol|Bisoprolol|Concor|bb_sel
+nebivolol|Nebivolol|Nebilet|bb_sel bb_2d6
+atenolol|Atenolol|Tenormin|bb_sel
+carvedilol|Carvedilol|Dilatrend|bb_ns bb_2d6
+propranolol|Propranolol|Dociton|bb_ns bb_2d6
+sotalol|Sotalol|Sotalex|bb_ns qt
+amlodipin|Amlodipin|Norvasc|ccb_dhp
+lercanidipin|Lercanidipin|Carmen, Corifeo|ccb_dhp
+nitrendipin|Nitrendipin|Bayotensin|ccb_dhp
+felodipin|Felodipin|Modip, Munobal|ccb_dhp
+nifedipin|Nifedipin|Adalat|ccb_dhp
+verapamil|Verapamil|Isoptin|ccb_nondhp 3a4_mittel pgp_hemmer
+diltiazem|Diltiazem|Dilzem|ccb_nondhp 3a4_mittel
+hct|Hydrochlorothiazid (HCT)|Esidrix|thiazid
+chlortalidon|Chlortalidon|Hygroton|thiazid
+indapamid|Indapamid|Natrilix|thiazid
+xipamid|Xipamid|Aquaphor|thiazid
+furosemid|Furosemid|Lasix|schleife
+torasemid|Torasemid|Torem, Unat|schleife
+spironolacton|Spironolacton|Aldactone, Verospiron|k_sparend mra
+eplerenon|Eplerenon|Inspra|k_sparend mra
+finerenon|Finerenon|Kerendia|k_sparend mra
+triamteren|Triamteren||k_sparend
+kalium|Kalium-Präparat|Kalinor, Rekawan, KCl-retard|
+digitoxin|Digitoxin|Digimerck|digitalis
+digoxin|Digoxin / Metildigoxin|Lanicor, Lanitop|digitalis
+amiodaron|Amiodaron|Cordarex|qt qt_kontra pgp_hemmer
+dronedaron|Dronedaron|Multaq|qt qt_kontra pgp_hemmer
+flecainid|Flecainid|Tambocor|qt
+ivabradin|Ivabradin|Procoralan|
+ranolazin|Ranolazin|Ranexa|qt2
+isosorbid|Isosorbidmononitrat / -dinitrat (ISMN, ISDN)|Ismo, Isoket, IS 5 mono|nitrat
+glyceroltrinitrat|Glyceroltrinitrat (Nitrospray)|Nitrolingual, Corangin Nitro|nitrat
+pentalong|Pentaerythrityltetranitrat (PETN)|Pentalong|nitrat
+molsidomin|Molsidomin|Corvaton|nitrat
+moxonidin|Moxonidin|Cynt, Physiotens|zentral_rr
+clonidin|Clonidin|Catapresan|zentral_rr sedierend
+doxazosin|Doxazosin|Cardular, Diblocin|alpha1
+urapidil|Urapidil|Ebrantil|alpha1
+
+# Blutfette
+simvastatin|Simvastatin|Zocor, Simvahexal|statin statin_3a4
+lovastatin|Lovastatin|Mevinacor|statin statin_3a4
+atorvastatin|Atorvastatin|Sortis|statin
+rosuvastatin|Rosuvastatin|Crestor|statin
+pravastatin|Pravastatin|Pravasin|statin
+fluvastatin|Fluvastatin|Locol, Cranoc|statin
+ezetimib|Ezetimib|Ezetrol|
+bempedoin|Bempedoinsäure|Nilemdo|
+fenofibrat|Fenofibrat|Lipidil, Cil|fibrat
+bezafibrat|Bezafibrat|Cedur|fibrat
+gemfibrozil|Gemfibrozil|Gevilon|fibrat
+colestyramin|Colestyramin|Quantalan, Lipocol|
+
+# Diabetes
+metformin|Metformin|Glucophage, Siofor|antidiabetikum
+sitagliptin|Sitagliptin|Januvia, Xelevia|antidiabetikum dpp4
+saxagliptin|Saxagliptin|Onglyza|antidiabetikum dpp4
+empagliflozin|Empagliflozin|Jardiance|antidiabetikum sglt2
+dapagliflozin|Dapagliflozin|Forxiga|antidiabetikum sglt2
+glimepirid|Glimepirid|Amaryl|antidiabetikum sulfonylharnstoff
+glibenclamid|Glibenclamid|Euglucon, Maninil|antidiabetikum sulfonylharnstoff
+repaglinid|Repaglinid|NovoNorm|antidiabetikum hypo
+pioglitazon|Pioglitazon|Actos|antidiabetikum
+semaglutid|Semaglutid|Ozempic, Rybelsus, Wegovy|antidiabetikum glp1
+liraglutid|Liraglutid|Victoza, Saxenda|antidiabetikum glp1
+dulaglutid|Dulaglutid|Trulicity|antidiabetikum glp1
+tirzepatid|Tirzepatid|Mounjaro|antidiabetikum glp1
+insulin|Insulin (alle Sorten)|Lantus, Toujeo, NovoRapid, Humalog, Actrapid, Levemir, Tresiba|antidiabetikum hypo
+
+# Psyche, Schlaf
+citalopram|Citalopram|Cipramil|ssri qt qt_kontra
+escitalopram|Escitalopram|Cipralex|ssri qt qt_kontra
+sertralin|Sertralin|Zoloft|ssri
+fluoxetin|Fluoxetin|Fluctin|ssri 2d6_stark
+paroxetin|Paroxetin|Seroxat, Paroxat|ssri 2d6_stark
+fluvoxamin|Fluvoxamin|Fevarin|ssri 1a2_stark
+venlafaxin|Venlafaxin|Trevilor|snri qt2
+duloxetin|Duloxetin|Cymbalta, Yentreve|snri
+mirtazapin|Mirtazapin|Remergil|serotonerg_schwach sedierend
+trazodon|Trazodon|Thombran|serotonerg sedierend qt2
+bupropion|Bupropion|Elontril, Zyban, Mysimba|krampf 2d6_stark
+amitriptylin|Amitriptylin|Saroten, Amineurin|tca
+nortriptylin|Nortriptylin|Nortrilen|tca
+doxepin|Doxepin|Aponal|tca
+trimipramin|Trimipramin|Stangyl|tca
+clomipramin|Clomipramin|Anafranil|tca serotonerg
+opipramol|Opipramol|Insidon|sedierend anticholinerg_leicht qt2
+agomelatin|Agomelatin|Valdoxan|
+moclobemid|Moclobemid|Aurorix|maoi
+tranylcypromin|Tranylcypromin|Jatrosom|maoi
+johanniskraut|Johanniskraut|Laif, Jarsin, Neuroplant|serotonerg induktor
+lithium|Lithium|Quilonum, Hypnorex|serotonerg_schwach qt2
+quetiapin|Quetiapin|Seroquel|antipsychotikum sedierend qt2
+olanzapin|Olanzapin|Zyprexa|antipsychotikum sedierend dopant anticholinerg_leicht
+risperidon|Risperidon|Risperdal|antipsychotikum sedierend dopant qt2
+aripiprazol|Aripiprazol|Abilify|antipsychotikum dopant
+clozapin|Clozapin|Leponex|antipsychotikum sedierend anticholinerg krampf qt2
+amisulprid|Amisulprid|Solian|antipsychotikum dopant qt qt_kontra
+ziprasidon|Ziprasidon|Zeldox|antipsychotikum dopant sedierend qt qt_kontra
+haloperidol|Haloperidol|Haldol|antipsychotikum dopant sedierend qt qt_kontra
+melperon|Melperon|Eunerpan|antipsychotikum dopant sedierend qt2 2d6_mittel
+pipamperon|Pipamperon|Dipiperon|antipsychotikum dopant sedierend qt2
+promethazin|Promethazin|Atosil|sedierend anticholinerg h1_sed dopant qt2
+lorazepam|Lorazepam|Tavor|benzo
+diazepam|Diazepam|Valium, Faustan|benzo
+oxazepam|Oxazepam|Adumbran, Praxiten|benzo
+bromazepam|Bromazepam|Normoc|benzo
+alprazolam|Alprazolam|Tafil|benzo benzo_3a4
+midazolam|Midazolam|Dormicum, Buccolam|benzo benzo_3a4
+temazepam|Temazepam|Remestan, Planum|benzo
+zopiclon|Zopiclon|Ximovan, Optidorm|z_drug
+zolpidem|Zolpidem|Stilnox, Bikalm|z_drug
+methylphenidat|Methylphenidat|Ritalin, Medikinet, Concerta|stimulans
+lisdexamfetamin|Lisdexamfetamin|Elvanse|stimulans serotonerg_schwach
+atomoxetin|Atomoxetin|Strattera|qt2
+donepezil|Donepezil|Aricept|cholinesterase qt2
+rivastigmin|Rivastigmin|Exelon|cholinesterase
+galantamin|Galantamin|Reminyl|cholinesterase qt2
+memantin|Memantin|Axura, Ebixa|
+
+# Epilepsie, Parkinson, Muskeln
+carbamazepin|Carbamazepin|Tegretal, Timonil|induktor kmtox hyponatr
+oxcarbazepin|Oxcarbazepin|Trileptal|pille_induktor hyponatr
+phenytoin|Phenytoin|Phenhydan, Zentropil|induktor
+phenobarbital|Phenobarbital / Primidon|Luminal, Mylepsinum|induktor sedierend
+valproat|Valproinsäure / Valproat|Ergenyl, Orfiril, Convulex|
+lamotrigin|Lamotrigin|Lamictal|
+levetiracetam|Levetiracetam|Keppra|dosis_niere
+topiramat|Topiramat|Topamax|pille_induktor
+gabapentin|Gabapentin|Neurontin|gabapentinoid
+pregabalin|Pregabalin|Lyrica|gabapentinoid
+levodopa|Levodopa (mit Benserazid/Carbidopa)|Madopar, Nacom, Isicom, Levodopa comp.|dopaminerg
+pramipexol|Pramipexol|Sifrol, Mirapexin|dopaminerg
+ropinirol|Ropinirol|Requip|dopaminerg
+rotigotin|Rotigotin (Pflaster)|Neupro|dopaminerg
+amantadin|Amantadin|PK-Merz|dopaminerg qt qt_kontra
+entacapon|Entacapon|Comtess|
+rasagilin|Rasagilin|Azilect|maob
+selegilin|Selegilin|Movergan|maob
+tizanidin|Tizanidin|Sirdalud|sedierend muskelrelaxans
+baclofen|Baclofen|Lioresal|sedierend muskelrelaxans
+methocarbamol|Methocarbamol|Ortoton|sedierend muskelrelaxans
+tolperison|Tolperison|Mydocalm|muskelrelaxans
+
+# Antibiotika, Pilz- und Virusmittel
+amoxicillin|Amoxicillin|Amoxi, Amoxypen|penicillin dosis_niere
+amoxiclav|Amoxicillin/Clavulansäure|Augmentan, Amoxiclav|penicillin dosis_niere
+ampisulbactam|Ampicillin/Sulbactam, Sultamicillin|Unacid, Unacid PD|penicillin dosis_niere
+penicillinv|Penicillin V|Megacillin, Isocillin, Penhexal|penicillin
+piptaz|Piperacillin/Tazobactam|Tazobac|penicillin dosis_niere
+flucloxacillin|Flucloxacillin|Staphylex|penicillin
+cefuroxim|Cefuroxim|Elobact, Cefurax|cephalosporin dosis_niere
+cefaclor|Cefaclor|Panoral|cephalosporin
+cefpodoxim|Cefpodoxim|Orelox|cephalosporin dosis_niere
+ceftriaxon|Ceftriaxon|Rocephin|cephalosporin
+ciprofloxacin|Ciprofloxacin|Ciprobay, Cipro|chinolon qt2 1a2_stark dosis_niere
+levofloxacin|Levofloxacin|Tavanic|chinolon qt dosis_niere
+moxifloxacin|Moxifloxacin|Avalox|chinolon qt qt_kontra
+clarithromycin|Clarithromycin|Klacid, Clarilind|makrolid 3a4_stark qt pgp_hemmer
+erythromycin|Erythromycin|Erythrocin, Eryhexal|makrolid 3a4_mittel qt pgp_hemmer
+azithromycin|Azithromycin|Zithromax|makrolid qt
+roxithromycin|Roxithromycin|Rulid|makrolid qt2
+doxycyclin|Doxycyclin|Doxy, Supracyclin|tetracyclin
+minocyclin|Minocyclin|Skid, Klinomycin|tetracyclin
+cotrimoxazol|Cotrimoxazol (Sulfamethoxazol/Trimethoprim)|Cotrim forte, Eusaprim|trimethoprim_tag sulfa_antibiotikum kmtox
+trimethoprim|Trimethoprim|Infectotrimet|trimethoprim_tag
+nitrofurantoin|Nitrofurantoin|Nifurantin, Furadantin|
+fosfomycin|Fosfomycin (Einmaldosis)|Monuril|
+metronidazol|Metronidazol|Clont, Flagyl|
+clindamycin|Clindamycin|Sobelin, Clinda-saar|
+linezolid|Linezolid|Zyvoxid|
+rifampicin|Rifampicin|Eremfat|induktor
+meropenem|Meropenem|Meronem|carbapenem dosis_niere
+vancomycin|Vancomycin (Infusion)|Vancomycin i.v.|nephrotox dosis_niere
+gentamicin|Gentamicin (Infusion)|Refobacin|nephrotox aminoglykosid dosis_niere
+fluconazol|Fluconazol|Diflucan|azol 3a4_mittel qt
+itraconazol|Itraconazol|Sempera, Itracol|azol 3a4_stark qt2 pgp_hemmer
+voriconazol|Voriconazol|Vfend|azol 3a4_stark qt
+posaconazol|Posaconazol|Noxafil|azol 3a4_stark qt2 pgp_hemmer
+terbinafin|Terbinafin (Tabletten)|Lamisil|2d6_stark
+aciclovir|Aciclovir (Tabletten/Infusion)|Zovirax|dosis_niere
+valaciclovir|Valaciclovir|Valtrex|dosis_niere
+brivudin|Brivudin|Zostex|
+ritonavir|Nirmatrelvir/Ritonavir|Paxlovid|3a4_stark pgp_hemmer dosis_niere
+
+# Magen, Darm
+omeprazol|Omeprazol|Antra, Omep|ppi
+esomeprazol|Esomeprazol|Nexium|ppi
+pantoprazol|Pantoprazol|Pantozol|ppi
+lansoprazol|Lansoprazol|Agopton|ppi
+famotidin|Famotidin|Pepdul|dosis_niere
+antazida|Antazida (Magnesium/Aluminium/Calcium)|Maaloxan, Rennie, Talcid, Gaviscon, Riopan|kation
+metoclopramid|Metoclopramid (MCP)|MCP, Paspertin|dopant
+domperidon|Domperidon|Motilium|qt qt_kontra
+ondansetron|Ondansetron|Zofran|qt
+dimenhydrinat|Dimenhydrinat|Vomex A|sedierend anticholinerg h1_sed
+loperamid|Loperamid|Imodium|
+bisacodyl|Bisacodyl / Natriumpicosulfat|Dulcolax, Laxoberal|laxans
+macrogol|Macrogol|Movicol|laxans
+lactulose|Lactulose|Bifiteral|laxans
+butylscopolamin|Butylscopolamin|Buscopan|anticholinerg_leicht
+misoprostol|Misoprostol|Cytotec|
+
+# Lunge, Allergie, Erkältung
+salbutamol|Salbutamol (Spray)|Sultanol, SalbuHexal|beta2
+fenoterol|Fenoterol|Berotec|beta2
+formoterol|Formoterol|Foradil, Oxis|beta2 laba
+salmeterol|Salmeterol|Serevent|beta2 laba
+tiotropium|Tiotropium|Spiriva|lama
+ipratropium|Ipratropium|Atrovent|lama
+budesonid|Budesonid|Pulmicort, Budenofalk|ics
+fluticason|Fluticason|Flutide|ics
+beclometason|Beclometason|Ventolair|
+theophyllin|Theophyllin|Bronchoretard, Uniphyllin|krampf
+montelukast|Montelukast|Singulair|
+cetirizin|Cetirizin / Levocetirizin|Zyrtec, Xusal|
+loratadin|Loratadin / Desloratadin|Lorano, Aerius|
+dimetinden|Dimetinden|Fenistil|sedierend h1_sed anticholinerg_leicht
+diphenhydramin|Diphenhydramin|Vivinox, Betadorm, Halbmond|sedierend anticholinerg h1_sed qt2
+doxylamin|Doxylamin|Hoggar Night, Schlafsterne|sedierend anticholinerg h1_sed
+hydroxyzin|Hydroxyzin|Atarax, AH3|sedierend anticholinerg h1_sed qt qt_kontra
+chlorphenamin|Chlorphenamin||sedierend anticholinerg_leicht h1_sed
+pseudoephedrin|Pseudoephedrin||sympathomimetikum
+dextromethorphan|Dextromethorphan|Silomat DMP, Wick Husten|serotonerg
+coffein|Coffein|Coffeinum|
+
+# Hormone, Schilddrüse, Knochen, Vitamine
+levothyroxin|Levothyroxin (L-Thyroxin)|L-Thyroxin, Euthyrox|
+thiamazol|Thiamazol / Carbimazol||kmtox
+prednisolon|Prednisolon / Prednison|Decortin H, Decortin|kortison
+dexamethason|Dexamethason|Fortecortin|kortison
+hydrocortison|Hydrocortison (Tabletten)|Hydrocortison Hoechst|kortison
+pille|Antibabypille kombiniert (Östrogen + Gestagen), auch Ring/Pflaster|Maxim, Valette, Yasmin, Microgynon, Leona, NuvaRing|verhuetung ostrogen
+minipille|Minipille / Gestagen-Verhütung (Tabletten, Implantat)|Desogestrel, Cerazette, Implanon|verhuetung
+estradiol|Estradiol (Wechseljahre, Tablette/Gel/Pflaster)|Gynokadin, Estramon, Estrifam|hormonersatz
+alendronat|Alendronsäure|Fosamax|bisphosphonat
+risedronat|Risedronsäure|Actonel|bisphosphonat
+ibandronat|Ibandronsäure|Bonviva|bisphosphonat
+denosumab|Denosumab|Prolia, Xgeva|
+calcium|Calcium|Calcium-Sandoz, Calcimagon|kation
+eisen|Eisen|ferro sanol, Tardyferon, Eisentabletten|kation
+magnesium|Magnesium|Magnesium Verla, Magnetrans|kation
+zink|Zink|Unizink, Zinkorotat|kation
+vitamind|Vitamin D|Dekristol, Vigantol|
+folsaeure|Folsäure|Folsan, Folsäure 5 mg|
+desmopressin|Desmopressin|Minirin, Nocdurna|
+
+# Urologie
+tamsulosin|Tamsulosin|Alna, Omnic|alpha1_uro
+finasterid|Finasterid|Proscar, Propecia|ari5
+dutasterid|Dutasterid|Avodart|ari5
+sildenafil|Sildenafil|Viagra, Revatio|pde5
+tadalafil|Tadalafil|Cialis|pde5
+vardenafil|Vardenafil|Levitra|pde5
+solifenacin|Solifenacin|Vesikur|anticholinerg blase_ac qt2
+tolterodin|Tolterodin|Detrusitol|anticholinerg blase_ac qt2
+oxybutynin|Oxybutynin|Dridase, Kentera|anticholinerg blase_ac
+trospium|Trospiumchlorid|Spasmex|anticholinerg_leicht blase_ac
+mirabegron|Mirabegron|Betmiga|2d6_mittel
+
+# Rheuma, Gicht, Immunsystem, Krebs, Haut
+methotrexat|Methotrexat (MTX)|Lantarel, Metex, MTX|kmtox
+leflunomid|Leflunomid|Arava|kmtox
+sulfasalazin|Sulfasalazin|Azulfidine, Pleon|sulfa_antibiotikum
+hydroxychloroquin|Hydroxychloroquin|Quensyl|qt
+azathioprin|Azathioprin|Imurek, Azafalk|thiopurin kmtox
+mercaptopurin|Mercaptopurin|Puri-Nethol, Xaluprine|thiopurin kmtox
+mycophenolat|Mycophenolat|CellCept, Myfortic|
+ciclosporin|Ciclosporin|Sandimmun, Immunosporin|calcineurin pgp_hemmer
+tacrolimus|Tacrolimus (Kapseln)|Prograf, Advagraf|calcineurin qt2
+sirolimus|Sirolimus / Everolimus|Rapamune, Certican, Afinitor|mtor
+allopurinol|Allopurinol|Zyloric|
+febuxostat|Febuxostat|Adenuric|
+colchicin|Colchicin|Colchicum-Dispert, Colchysat|
+tamoxifen|Tamoxifen|Nolvadex|qt2
+fluorouracil|5-Fluorouracil (5-FU)|5-FU, Benda|fluoropyrimidin kmtox
+capecitabin|Capecitabin|Xeloda|fluoropyrimidin kmtox
+isotretinoin|Isotretinoin / Acitretin (Kapseln)|Aknenormin, Neotigason|retinoid
+ginkgo|Ginkgo|Tebonin, Gingium|
+`;
+
+// Eigenschaften, die automatisch weitere Eigenschaften mitbringen
+const FOLGT = {
+  vka: 'antikoag', doak: 'antikoag',
+  ssri: 'serotonerg hyponatr', snri: 'serotonerg hyponatr rr_hoch',
+  tca: 'serotonerg_schwach sedierend anticholinerg qt2 krampf',
+  acei: 'raas', arb: 'raas', arni: 'raas',
+  bb_sel: 'betablocker', bb_ns: 'betablocker',
+  thiazid: 'diuretikum hyponatr k_verlust sulfa_verwandt', schleife: 'diuretikum k_verlust sulfa_verwandt',
+  opioid: 'sedierend', benzo: 'sedierend schlafmittel', z_drug: 'sedierend schlafmittel',
+  gabapentinoid: 'sedierend', chinolon: 'krampf',
+  sulfonylharnstoff: 'hypo', stimulans: 'sympathomimetikum rr_hoch',
+};
+
+// Kombinationspräparate: Handelsname | Kennungen der enthaltenen Wirkstoffe
+const KOMBI_LISTE = `
+Janumet / Velmetia|sitagliptin metformin
+Synjardy|empagliflozin metformin
+Xigduo|dapagliflozin metformin
+Ramipril HCT / Delix plus|ramipril hct
+Enalapril HCT|enalapril hct
+Lisinopril HCT|lisinopril hct
+Candesartan HCT / Atacand plus / Blopress plus|candesartan hct
+Valsartan HCT / CoDiovan|valsartan hct
+Losartan HCT / Lorzaar plus|losartan hct
+Telmisartan HCT / Micardis plus|telmisartan hct
+Olmesartan HCT / Votum plus|olmesartan hct
+Bisoprolol HCT / Concor plus|bisoprolol hct
+Valsartan Amlodipin / Exforge|valsartan amlodipin
+Exforge HCT|valsartan amlodipin hct
+Olmesartan Amlodipin / Vocado|olmesartan amlodipin
+Ramipril Amlodipin / Tonotec|ramipril amlodipin
+Dytide H|triamteren hct
+Inegy (Simvastatin + Ezetimib)|simvastatin ezetimib
+Atozet (Atorvastatin + Ezetimib)|atorvastatin ezetimib
+DuoPlavin (Clopidogrel + ASS)|clopidogrel ass100
+Vimovo (Naproxen + Esomeprazol)|naproxen esomeprazol
+Arthotec (Diclofenac + Misoprostol)|diclofenac misoprostol
+Targin (Oxycodon + Naloxon)|oxycodon
+Stalevo (Levodopa + Entacapon)|levodopa entacapon
+Seretide / Viani|salmeterol fluticason
+Symbicort / DuoResp|formoterol budesonid
+Foster / Inuvair|formoterol beclometason
+Berodual|fenoterol ipratropium
+Thomapyrin / Neuralgin (Schmerztablette)|ass500 paracetamol coffein
+Grippostad C|paracetamol coffein chlorphenamin
+Aspirin Complex|ass500 pseudoephedrin
+BoxaGrippal|ibuprofen pseudoephedrin
+WICK MediNait|paracetamol dextromethorphan doxylamin
+Reactine duo (Cetirizin + Pseudoephedrin)|cetirizin pseudoephedrin
+Duodart (Dutasterid + Tamsulosin)|dutasterid tamsulosin
+`;
+
+const WIRKSTOFFE = {};
+for (const zeile of WIRKSTOFF_LISTE.split('\n')) {
+  if (!zeile.trim() || zeile.startsWith('#')) continue;
+  const [id, name, marken, tags] = zeile.split('|').map(t => t.trim());
+  const menge = new Set([id, ...tags.split(' ').filter(Boolean)]);
+  for (const t of menge) for (const f of (FOLGT[t] || '').split(' ')) if (f) menge.add(f);
+  WIRKSTOFFE[id] = { id, name, marken: marken.split(',').map(m => m.trim()).filter(Boolean), tags: menge };
+}
+const KOMBIS = KOMBI_LISTE.trim().split('\n').map(z => {
+  const [name, ids] = z.split('|');
+  return { name: name.trim(), stoffe: ids.trim().split(' ') };
+});
+
+// Prüfregeln. Stufen: 4 = nicht zusammen / nicht anwenden, 3 = kritisch, 2 = Vorsicht, 1 = Hinweis
+
+/* ---------- Wechselwirkungen zwischen zwei Mitteln ----------
+   R(Stufe, Gruppe, A, B, Titel, Was passiert, Was tun, [Funktion zum Hochstufen])
+   Innerhalb derselben Gruppe wird je Paar nur der schwerste Treffer gezeigt.            */
+const PAARE = [];
+const R = (stufe, gruppe, a, b, titel, text, tun, anpassen) =>
+  PAARE.push({ stufe, gruppe, a: a.split(' '), b: b.split(' '), titel, text, tun, anpassen });
+
+// --- Blutung ---
+R(4,'blut','antikoag','antikoag','Zwei Gerinnungshemmer gleichzeitig','Die Blutverdünnung verstärkt sich, lebensbedrohliche Blutungen sind möglich.','Nicht gleichzeitig geben. Einzige Ausnahme ist eine ärztlich geplante, kurze Umstellungsphase.');
+R(3,'blut','antikoag','nsar ass_hoch coxib','Stark erhöhte Blutungsgefahr','Das Schmerzmittel reizt den Magen und verstärkt die Blutungsneigung zusätzlich zum Gerinnungshemmer.','Möglichst vermeiden und ärztlich nach einer Alternative fragen. Wenn unvermeidbar: so kurz wie möglich, Magenschutz prüfen, auf schwarzen Stuhl und blaue Flecken achten.');
+R(3,'blut','antikoag','tah','Doppelte Blutungsneigung','Gerinnungshemmer und Plättchenhemmer wirken an zwei Stellen gleichzeitig.','Nur mit klarem ärztlichem Grund (z. B. nach einem Stent) und zeitlich begrenzt. Magenschutz und Dauer der Kombination klären.');
+R(2,'blut','antikoag','ssri snri','Blutungsneigung leicht erhöht','Diese Antidepressiva hemmen auch die Blutplättchen.','Auf Blutungszeichen achten, besonders bei älteren Menschen oder früheren Magenblutungen.');
+R(2,'blut','tah','tah','Zwei Plättchenhemmer','Das Blutungsrisiko steigt. Nach Stent oder Herzinfarkt ist die Kombination oft gewollt.','Prüfen, ob die Kombination noch nötig ist und bis wann sie geplant war. Magenschutz klären.');
+R(3,'blut','tah_stark','nsar coxib ass_hoch','Erhöhte Blutungsgefahr','Plättchenhemmer und Schmerzmittel zusammen erhöhen das Risiko für Magenblutungen.','Möglichst vermeiden, sonst kurz und mit Magenschutz.');
+R(3,'blut','ass_low','nsar','Magenblutung und schwächerer Herzschutz','Das Risiko für Magenblutungen steigt. Ibuprofen (und vermutlich Naproxen) kann außerdem den Herzschutz von ASS aufheben.','Dauerhafte Kombination vermeiden. Bei einzelner Einnahme: Ibuprofen frühestens 30 Minuten nach ASS oder mindestens 8 Stunden davor.');
+R(2,'blut','ass_low','coxib ass_hoch','Magenblutung häufiger','Der Magenvorteil des Schmerzmittels geht verloren bzw. ASS wird doppelt eingenommen.','Notwendigkeit prüfen, Magenschutz klären.');
+R(2,'blut','ssri snri','nsar ass_hoch ass_low coxib tah','Magen-Darm-Blutungen häufiger','Antidepressivum und Schmerzmittel/Plättchenhemmer erhöhen zusammen das Blutungsrisiko.','Magenschutz erwägen, besonders ab 65 Jahren oder nach einem Magengeschwür.');
+R(2,'magen','kortison','nsar ass_hoch ass_low coxib','Erhöhtes Risiko für Magengeschwüre','Kortison verstärkt die magenschädigende Wirkung.','Magenschutz erwägen, Dauer kurz halten.');
+R(2,'blut','ginkgo','antikoag tah','Ginkgo kann die Blutungsneigung erhöhen','Einzelberichte über Blutungen bei gleichzeitiger Einnahme.','Besser auf Ginkgo verzichten; vor Operationen absetzen.');
+R(2,'assschutz','ass_low','metamizol','Metamizol kann den Herzschutz von ASS schwächen','Metamizol kann ASS daran hindern, die Blutplättchen zu hemmen.','ASS mindestens 30 Minuten vor Metamizol einnehmen. Dauerhafte Kombination ärztlich prüfen.');
+
+// --- Phenprocoumon / Warfarin ---
+R(3,'vka','vka','metronidazol trimethoprim_tag azol amiodaron dronedaron makrolid chinolon fluoropyrimidin tamoxifen','INR kann stark ansteigen','Der Abbau des Gerinnungshemmers wird gebremst, das Blut wird zu „dünn“.','Alternative prüfen. Sonst INR engmaschig kontrollieren (nach 2–4 Tagen) und auch nach dem Absetzen.');
+R(3,'vka','vka','induktor','Gerinnungshemmer wirkt schwächer','Der Abbau wird beschleunigt – Gefahr von Blutgerinnseln.','Engmaschige INR-Kontrollen bei Beginn und Ende. Johanniskraut ganz meiden.');
+R(2,'vka','vka','penicillin cephalosporin tetracyclin clindamycin','INR kann sich verändern','Antibiotika und die Erkrankung selbst können den INR verschieben.','INR innerhalb einer Woche nach Beginn kontrollieren.');
+R(2,'vka','vka','paracetamol','INR-Anstieg bei längerer Einnahme','Bei mehreren Tagen mit hoher Paracetamol-Dosis (ab ca. 2 g täglich) kann der INR steigen.','Einzelne Tabletten sind meist unkritisch. Bei längerer Einnahme INR kontrollieren.');
+R(2,'vka','vka','statin fibrat allopurinol levothyroxin colestyramin kortison leflunomid','INR kann sich verändern','Beginn, Dosisänderung oder Absetzen beeinflusst den Gerinnungshemmer.','INR nach jeder Änderung kontrollieren.');
+
+// --- Neue Gerinnungshemmer (DOAK) ---
+R(4,'doak','dabigatran','itraconazol ciclosporin dronedaron','Dabigatran-Spiegel steigt gefährlich','Laut Fachinformation gegenangezeigt, starke Blutungen möglich.','Nicht zusammen geben. Alternative ärztlich klären.');
+R(3,'doak','dabigatran','verapamil ritonavir posaconazol tacrolimus','Dabigatran-Spiegel steigt','Das Blutungsrisiko nimmt zu.','Bei Verapamil wird die Dabigatran-Dosis reduziert (meist 2 × 110 mg) und zeitgleich eingenommen. Mit den anderen Mitteln wird die Kombination nicht empfohlen.');
+R(2,'doak','dabigatran','amiodaron clarithromycin','Dabigatran-Spiegel kann steigen','Leicht erhöhtes Blutungsrisiko.','Auf Blutungszeichen achten, Nierenwert kontrollieren.');
+R(3,'doak','doak_xa','itraconazol voriconazol posaconazol ritonavir','Gerinnungshemmer-Spiegel steigt stark','Der Abbau wird gebremst, Blutungen drohen.','Kombination wird nicht empfohlen bzw. erfordert eine Dosisreduktion. Ärztlich klären.');
+R(3,'doak','edoxaban','ciclosporin dronedaron erythromycin','Edoxaban-Dosis muss reduziert werden','Der Edoxaban-Spiegel steigt.','Laut Fachinformation 30 mg einmal täglich statt 60 mg.');
+R(3,'doak','rivaroxaban apixaban','dronedaron','Kombination vermeiden','Der Gerinnungshemmer-Spiegel kann steigen, Daten fehlen.','Alternative ärztlich klären.');
+R(2,'doak','doak_xa','clarithromycin erythromycin fluconazol diltiazem verapamil ciclosporin','Gerinnungshemmer-Spiegel kann steigen','Relevant vor allem bei schwacher Niere oder hohem Alter.','Auf Blutungszeichen achten, Nierenwert prüfen.');
+R(3,'doak','doak','induktor','Gerinnungshemmer wirkt zu schwach','Der Spiegel sinkt – Schlaganfall- und Thrombosegefahr.','Kombination vermeiden, andere Mittel wählen.');
+
+// --- Plättchenhemmer ---
+R(3,null,'clopidogrel','omeprazol esomeprazol','Clopidogrel wird abgeschwächt','Omeprazol/Esomeprazol bremst die Aktivierung von Clopidogrel.','Stattdessen einen anderen Magenschutz nehmen, z. B. Pantoprazol.');
+R(2,null,'clopidogrel','fluconazol voriconazol fluvoxamin fluoxetin carbamazepin','Clopidogrel kann schwächer wirken','Die Aktivierung in der Leber wird beeinflusst.','Alternative prüfen.');
+R(3,null,'clopidogrel','repaglinid','Gefahr schwerer Unterzuckerung','Clopidogrel erhöht den Repaglinid-Spiegel deutlich.','Kombination vermeiden.');
+R(4,null,'ticagrelor','3a4_stark','Ticagrelor-Spiegel steigt stark','Laut Fachinformation gegenangezeigt – Blutungsgefahr.','Nicht zusammen geben.');
+R(3,null,'ticagrelor','induktor','Ticagrelor wirkt schwächer','Der Abbau wird beschleunigt – Gefahr eines Stentverschlusses.','Kombination vermeiden.');
+
+// --- Blutdruck, Kalium, Niere ---
+R(4,'raas','arni','acei','Lebensgefährliche Schwellung (Angioödem)','Sacubitril/Valsartan und ACE-Hemmer dürfen nie zusammen gegeben werden.','Mindestens 36 Stunden Abstand beim Wechsel – in beide Richtungen.');
+R(3,'raas','acei','arb','Doppelte Hemmung desselben Systems','Mehr Nierenversagen, Kaliumanstieg und niedriger Blutdruck, ohne Zusatznutzen.','Kombination wird nicht empfohlen. Eines der beiden Mittel ärztlich überprüfen lassen.');
+R(3,'raas','arni','arb','Wirkstoffklasse doppelt','Sacubitril/Valsartan enthält bereits ein Sartan.','Zusätzliches Sartan nicht kombinieren.');
+R(3,'raas','aliskiren','acei arb arni','Nierenversagen, Kaliumanstieg, Blutdruckabfall','Bei Diabetes oder eGFR unter 60 gegenangezeigt, sonst nicht empfohlen.','Kombination vermeiden.', f => f.diag.has('diabetes') || (f.egfr != null && f.egfr < 60) ? 4 : 3);
+R(3,'kalium','raas','k_sparend','Kalium kann gefährlich ansteigen','Beide Mittel halten Kalium im Körper – Herzrhythmusstörungen möglich. Bei Herzschwäche ist die Kombination oft gewollt.','Kalium und Nierenwerte engmaschig kontrollieren (nach 1 Woche, 4 Wochen, dann regelmäßig).');
+R(3,'kalium','raas','kalium','Kalium kann gefährlich ansteigen','Zusätzliches Kalium wird schlechter ausgeschieden.','Nur bei nachgewiesenem Kaliummangel und mit Laborkontrollen.');
+R(4,'kalium','k_sparend','kalium','Gefährlicher Kaliumanstieg','Kaliumsparendes Mittel plus Kalium kann zum Herzstillstand führen.','Nicht zusammen geben, außer unter strenger ärztlicher Laborkontrolle.');
+R(4,'kalium','k_sparend','k_sparend','Zwei kaliumsparende Mittel','Hohe Gefahr eines gefährlichen Kaliumanstiegs.','Nicht zusammen geben.');
+R(3,'kalium','trimethoprim_tag','raas k_sparend kalium','Kalium kann rasch ansteigen','Trimethoprim hält Kalium zurück. Vor allem bei Älteren sind plötzliche Todesfälle beschrieben.','Anderes Antibiotikum bevorzugen, sonst Kalium nach wenigen Tagen kontrollieren.');
+R(3,'kalium','calcineurin','k_sparend kalium','Kalium kann gefährlich ansteigen','Beide Mittel erhöhen das Kalium.','Vermeiden oder engmaschig kontrollieren.');
+R(2,'niere','raas','nsar coxib ass_hoch','Nieren und Blutdruck','Das Schmerzmittel schwächt den Blutdrucksenker und kann die Nieren schädigen.','Nur kurz anwenden, viel trinken (falls erlaubt), Nierenwerte und Blutdruck kontrollieren.');
+R(2,'niere','diuretikum k_sparend','nsar coxib ass_hoch','Nieren und Entwässerung','Das Schmerzmittel schwächt die Entwässerungstabletten und belastet die Nieren.','Nur kurz anwenden, Gewicht, Beine (Wasser) und Nierenwerte beobachten.');
+R(2,'niere','calcineurin','nsar coxib nephrotox','Nierenschädigung möglich','Beide Mittel belasten die Nieren.','Vermeiden oder Nierenwerte engmaschig kontrollieren.');
+R(2,'niere','nephrotox','nsar coxib schleife nephrotox','Nieren- und Gehörschäden möglich','Die Belastung für Nieren (und Innenohr) addiert sich.','Nierenwerte und Antibiotika-Spiegel kontrollieren.');
+R(2,'k_mangel','kortison','diuretikum','Kaliummangel möglich','Beide Mittel fördern den Kaliumverlust.','Kalium kontrollieren.');
+R(4,null,'eplerenon finerenon','3a4_stark','Spiegel steigt stark, Kaliumgefahr','Laut Fachinformation gegenangezeigt.','Nicht zusammen geben.');
+R(2,null,'zentral_rr','betablocker','Gefahr beim Absetzen','Langsamer Puls; beim plötzlichen Absetzen kann der Blutdruck gefährlich ansteigen.','Puls kontrollieren. Nie abrupt absetzen – zuerst den Betablocker ausschleichen.');
+R(2,'rr','alpha1 alpha1_uro','pde5','Blutdruckabfall, Schwindel','Beide Mittel erweitern die Blutgefäße.','Mit niedriger Dosis beginnen, zeitlichen Abstand halten, langsam aufstehen.');
+R(2,'rr','tizanidin','raas betablocker ccb_dhp ccb_nondhp diuretikum zentral_rr alpha1','Blutdruckabfall möglich','Tizanidin senkt den Blutdruck zusätzlich.','Blutdruck kontrollieren, langsam aufstehen.');
+R(2,'rr','sympathomimetikum','raas betablocker ccb_dhp ccb_nondhp diuretikum zentral_rr alpha1','Blutdruck kann steigen','Das Mittel wirkt den Blutdrucksenkern entgegen.','Blutdruck kontrollieren. Bei Erkältung ein Mittel ohne Pseudoephedrin wählen.');
+
+// --- Herz ---
+R(4,null,'nitrat','pde5','Lebensgefährlicher Blutdruckabfall','Potenzmittel und Nitrate/Molsidomin senken zusammen den Blutdruck extrem.','Auf keinen Fall kombinieren. Im Notfall (Brustschmerz) dem Rettungsdienst die Einnahme mitteilen.');
+R(3,'puls','ccb_nondhp','betablocker','Puls kann gefährlich langsam werden','Beide Mittel bremsen die Reizleitung am Herzen bis zum AV-Block.','Nur unter kardiologischer Kontrolle mit EKG.');
+R(4,'puls','ivabradin','ccb_nondhp','Puls kann gefährlich langsam werden','Laut Fachinformation gegenangezeigt.','Nicht zusammen geben.');
+R(4,null,'ivabradin','3a4_stark','Ivabradin-Spiegel steigt stark','Laut Fachinformation gegenangezeigt – sehr langsamer Puls.','Nicht zusammen geben.');
+R(3,'puls','amiodaron dronedaron','ccb_nondhp','Puls kann gefährlich langsam werden','Die Reizleitung am Herzen wird mehrfach gebremst.','Nur unter kardiologischer Kontrolle.');
+R(2,'puls','amiodaron dronedaron flecainid','betablocker','Langsamer Puls möglich','Die Wirkung am Herzen addiert sich. Die Kombination kann gewollt sein.','Puls und EKG kontrollieren.');
+R(3,'puls','flecainid','ccb_nondhp amiodaron','Verstärkte Wirkung am Herzen','Herzkraft und Reizleitung können nachlassen.','Dosisanpassung und EKG-Kontrolle nötig.');
+R(3,'digi','digitalis','amiodaron dronedaron verapamil 3a4_stark erythromycin ciclosporin','Digitalis-Spiegel steigt','Vor allem Digoxin wird langsamer ausgeschieden – Vergiftung mit Übelkeit, Sehstörungen und Rhythmusstörungen möglich.','Digitalis-Dosis reduzieren (ärztlich) und Spiegel kontrollieren.');
+R(2,'digi','digitalis','diuretikum kortison laxans','Kaliummangel macht Digitalis gefährlicher','Durch Kaliumverlust drohen Rhythmusstörungen.','Kalium und Magnesium regelmäßig kontrollieren.');
+R(2,'digi','digitalis','betablocker diltiazem ivabradin','Langsamer Puls möglich','Die pulssenkende Wirkung addiert sich.','Puls kontrollieren; unter 50 pro Minute ärztlich melden.');
+R(2,'digi','digitalis','induktor','Digitalis kann schwächer wirken','Der Abbau wird beschleunigt.','Spiegel kontrollieren, Johanniskraut meiden.');
+R(3,null,'bb_ns','beta2 theophyllin','Betablocker hebt Asthma-Spray auf','Der nicht-selektive Betablocker blockiert die Bronchien – Atemnot möglich.','Kombination vermeiden, anderen Blutdrucksenker wählen.');
+R(2,null,'bb_sel','beta2','Bronchien können enger werden','Herzselektive Betablocker sind meist verträglich, aber nicht risikofrei.','Auf Atemnot achten.');
+R(2,null,'betablocker','hypo','Unterzuckerung wird schlechter bemerkt','Herzklopfen und Zittern als Warnzeichen fallen weg, Schwitzen bleibt.','Blutzucker häufiger messen.');
+R(2,'2d6','bb_2d6','2d6_stark 2d6_mittel','Betablocker wirkt stärker','Der Abbau wird gebremst – langsamer Puls, Schwindel.','Puls und Blutdruck kontrollieren, eventuell Bisoprolol als Alternative.');
+R(3,'2d6','flecainid','2d6_stark','Flecainid-Spiegel steigt','Rhythmusstörungen möglich.','Vermeiden oder Dosis anpassen.');
+R(4,'3a4','lercanidipin','3a4_stark ciclosporin','Blutdruck kann stark abfallen','Laut Fachinformation gegenangezeigt.','Nicht zusammen geben.');
+R(3,'3a4','ccb_dhp','3a4_stark erythromycin','Blutdruck kann stark abfallen','Der Blutdrucksenker wird langsamer abgebaut; bei Älteren sind Nierenversagen und Klinikaufnahmen beschrieben.','Anderes Antibiotikum/Pilzmittel wählen (z. B. Azithromycin statt Clarithromycin) oder Blutdruck engmaschig messen.');
+R(2,'3a4','ccb_dhp','induktor','Blutdrucksenker wirkt schwächer','Der Abbau wird beschleunigt.','Blutdruck kontrollieren.');
+R(4,'3a4','ranolazin','3a4_stark induktor','Ranolazin-Spiegel verändert sich stark','Laut Fachinformation gegenangezeigt bzw. nicht empfohlen.','Nicht zusammen geben.');
+R(3,'3a4','pde5','3a4_stark','Potenzmittel wirkt zu stark und zu lange','Blutdruckabfall, Dauererektion möglich.','Vermeiden oder stark reduzierte Dosis nach ärztlicher Rücksprache.');
+R(2,'3a4','alpha1_uro','3a4_stark','Tamsulosin-Spiegel steigt','Schwindel und Blutdruckabfall möglich.','Vorsicht beim Aufstehen, bei längerer Einnahme Alternative prüfen.');
+
+// --- Cholesterinsenker ---
+R(4,'statin','statin_3a4','3a4_stark erythromycin gemfibrozil ciclosporin','Gefahr von Muskelzerfall','Der Statin-Spiegel steigt massiv (Rhabdomyolyse, Nierenversagen).','Nicht zusammen geben. Während einer kurzen Antibiotika-Behandlung wird das Statin meist pausiert – ärztlich klären.');
+R(2,'statin','simvastatin lovastatin','amlodipin verapamil diltiazem amiodaron ranolazin','Statin-Dosis begrenzen','Der Statin-Spiegel steigt, Muskelschäden werden wahrscheinlicher.','Simvastatin höchstens 20 mg pro Tag. Alternativen: Atorvastatin, Rosuvastatin oder Pravastatin.', (f, m) => (m.dosis('simvastatin') > 20 ? 3 : 2));
+R(3,'statin','simvastatin','ticagrelor','Statin-Spiegel steigt','Muskelschäden möglich.','Simvastatin höchstens 40 mg pro Tag.');
+R(2,'statin','simvastatin','bempedoin','Statin-Dosis begrenzen','Der Simvastatin-Spiegel steigt.','Simvastatin höchstens 20 mg (in Ausnahmefällen 40 mg) pro Tag.');
+R(3,'statin','atorvastatin','3a4_stark ciclosporin gemfibrozil','Muskelschäden möglich','Der Atorvastatin-Spiegel steigt deutlich.','Statin während der Behandlung pausieren oder Dosis stark begrenzen – ärztlich klären.');
+R(2,'statin','atorvastatin','3a4_mittel','Statin-Spiegel kann steigen','Muskelschmerzen möglich.','Niedrige Dosis, bei Muskelschmerzen sofort melden.');
+R(4,'statin','rosuvastatin','ciclosporin','Rosuvastatin-Spiegel steigt massiv','Laut Fachinformation gegenangezeigt.','Nicht zusammen geben.');
+R(3,'statin','pravastatin fluvastatin','ciclosporin','Statin-Spiegel steigt','Muskelschäden möglich.','Nur niedrige Dosis unter Kontrolle.');
+R(3,'statin','rosuvastatin pravastatin fluvastatin','gemfibrozil','Muskelschäden möglich','Beide Mittel belasten die Muskeln.','Kombination vermeiden.');
+R(2,'statin','statin','fibrat','Muskelschäden möglich','Beide Mittel können die Muskeln schädigen.','Bei Muskelschmerzen oder dunklem Urin sofort ärztlich melden, CK-Wert prüfen.');
+R(2,'statin','statin','colchicin','Muskelschwäche möglich','Beide Mittel können die Muskeln schädigen.','Auf Muskelschmerzen achten, besonders bei schwacher Niere.');
+R(2,'statin','statin','induktor','Statin wirkt schwächer','Der Abbau wird beschleunigt.','Cholesterin kontrollieren.');
+
+// --- Serotonin / MAO-Hemmer ---
+R(4,'sero','maoi','ssri snri tca serotonerg triptan bupropion stimulans sympathomimetikum atomoxetin maob','Lebensgefährliche Reaktion möglich','Serotonin-Syndrom oder Blutdruckkrise (Fieber, Zittern, Verwirrtheit).','Nicht zusammen geben. Beim Wechsel Wartezeiten beachten (meist 2 Wochen, nach Fluoxetin 5 Wochen; nach Moclobemid kürzer).');
+R(4,'sero','selegilin','ssri snri tca serotonerg','Serotonin-Syndrom oder Blutdruckkrise','Laut Fachinformation gegenangezeigt.','Nicht zusammen geben.');
+R(4,'sero','rasagilin','fluoxetin fluvoxamin dextromethorphan','Serotonin-Syndrom möglich','Diese Kombination soll laut Fachinformation vermieden werden.','Nicht zusammen geben. Nach Fluoxetin mindestens 5 Wochen Abstand.');
+R(3,'sero','rasagilin','ssri snri tca serotonerg','Serotonin-Syndrom möglich','Selten, aber schwerwiegend.','Nur unter fachärztlicher Kontrolle; auf Fieber, Zittern und Unruhe achten.');
+R(4,'sero','maob','sympathomimetikum','Blutdruckkrise möglich','Der Blutdruck kann stark steigen.','Nicht zusammen geben.');
+R(3,'sero','linezolid','ssri snri tca serotonerg triptan bupropion stimulans sympathomimetikum maoi maob','Serotonin-Syndrom / Blutdruckkrise möglich','Linezolid wirkt wie ein MAO-Hemmer.','Anderes Antibiotikum bevorzugen, sonst stationäre Überwachung.');
+R(3,'sero','ssri snri','ssri snri clomipramin trazodon','Serotonin-Syndrom möglich','Zwei stark serotonerge Mittel: Zittern, Schwitzen, Unruhe, Fieber.','Nur bei fachärztlich geplanter Umstellung.');
+R(3,'sero','ssri snri clomipramin','tramadol tapentadol dextromethorphan','Serotonin-Syndrom und Krampfanfälle möglich','Beide Mittel erhöhen das Serotonin; Tramadol wirkt mit manchen Antidepressiva zudem schwächer.','Anderes Schmerz- bzw. Hustenmittel bevorzugen.');
+R(3,'sero','johanniskraut','ssri snri tca serotonerg triptan','Serotonin-Syndrom möglich','Johanniskraut verstärkt die serotonerge Wirkung und beschleunigt den Abbau anderer Mittel.','Johanniskraut nicht mit Antidepressiva kombinieren.');
+R(3,'sero','ssri','tca','Spiegel und Serotonin steigen','Vor allem Fluoxetin, Paroxetin und Fluvoxamin erhöhen den Spiegel des trizyklischen Mittels.','Fachärztlich prüfen, EKG und Spiegel kontrollieren.');
+R(2,'sero','snri','tca','Serotonin-Wirkung verstärkt','Herzklopfen, Zittern, Blutdruckanstieg möglich.','Fachärztlich prüfen.');
+R(2,'sero','ssri snri','triptan lithium mirtazapin fentanyl methadon lisdexamfetamin','Serotonin-Wirkung verstärkt','Ein Serotonin-Syndrom ist selten, aber möglich.','Auf Zittern, Schwitzen, Unruhe und Durchfall achten.');
+R(2,'sero','triptan tramadol tapentadol dextromethorphan trazodon','triptan tramadol tapentadol dextromethorphan trazodon mirtazapin tca','Serotonin-Wirkung verstärkt','Mehrere serotonerge Mittel gleichzeitig.','Auf Zittern, Schwitzen und Unruhe achten. Zwei Triptane nie innerhalb von 24 Stunden.');
+R(2,'krampf','krampf','krampf','Krampfschwelle sinkt','Beide Mittel können Krampfanfälle begünstigen.','Bei Krampfleiden meiden, sonst niedrig dosieren.');
+R(3,'krampf','bupropion','tramadol','Krampfanfälle möglich','Bupropion erhöht den Tramadol-Spiegel und senkt die Krampfschwelle.','Kombination vermeiden.');
+
+// --- Abbau über CYP1A2, 2D6, 2C19 ---
+R(4,'1a2','tizanidin','1a2_stark','Tizanidin-Spiegel steigt etwa zehnfach','Starker Blutdruckabfall, Bewusstlosigkeit; Todesfälle sind beschrieben.','Nicht zusammen geben.');
+R(4,'1a2','agomelatin duloxetin','1a2_stark','Spiegel steigt stark','Laut Fachinformation gegenangezeigt.','Nicht zusammen geben.');
+R(3,'1a2','theophyllin clozapin','1a2_stark','Spiegel steigt stark','Vergiftung mit Krämpfen, Herzrasen oder starker Benommenheit möglich.','Vermeiden oder Dosis senken und Spiegel kontrollieren.');
+R(2,'1a2','olanzapin rasagilin ropinirol','1a2_stark','Spiegel steigt','Mehr Nebenwirkungen möglich.','Niedriger dosieren, beobachten.');
+R(3,null,'theophyllin','makrolid','Theophyllin-Spiegel steigt','Herzrasen, Übelkeit und Krämpfe möglich (vor allem Erythromycin und Clarithromycin).','Anderes Antibiotikum oder Spiegelkontrolle.');
+R(2,null,'theophyllin','allopurinol','Theophyllin-Spiegel kann steigen','Vor allem bei hoher Allopurinol-Dosis.','Spiegel kontrollieren.');
+R(3,null,'tamoxifen','2d6_stark','Tamoxifen kann schwächer wirken','Das Mittel verhindert, dass Tamoxifen zur wirksamen Form umgebaut wird – die Brustkrebs-Behandlung kann leiden.','Vermeiden. Fachärztlich Alternative klären (z. B. Venlafaxin, Citalopram).');
+R(2,null,'codein tramadol dihydrocodein','2d6_stark','Schmerz-/Hustenmittel wirkt schwächer','Die Umwandlung in die wirksame Form wird gehemmt.','Wirkung prüfen, Alternative wählen.');
+R(3,'2d6','atomoxetin','2d6_stark','Atomoxetin-Spiegel steigt stark','Puls und Blutdruck können steigen.','Dosis langsam und niedrig einstellen.');
+R(2,'2d6','aripiprazol risperidon haloperidol tca','2d6_stark','Spiegel steigt','Mehr Nebenwirkungen (Unruhe, Steifigkeit, Müdigkeit).','Dosisanpassung prüfen.');
+R(2,null,'citalopram escitalopram','omeprazol esomeprazol fluconazol voriconazol','Antidepressivum-Spiegel steigt','Das Risiko für Herzrhythmusstörungen nimmt zu.','Citalopram dann höchstens 20 mg pro Tag; Pantoprazol als Magenschutz bevorzugen.');
+
+// --- Herzrhythmus (QT-Zeit) ---
+const QT_TUN = 'EKG und Kalium/Magnesium kontrollieren. Bei Schwindel, Herzstolpern oder Ohnmacht sofort ärztliche Hilfe.';
+R(4,'qt','qt_kontra','qt','Gefährliche Herzrhythmusstörungen möglich','Beide Mittel verlängern die QT-Zeit im EKG. Laut Fachinformation (mindestens eines der Mittel) nicht kombinieren.','Nicht zusammen geben, Alternative ärztlich klären. ' + QT_TUN);
+R(3,'qt','qt','qt','Herzrhythmusstörungen möglich','Beide Mittel verlängern die QT-Zeit im EKG.','Möglichst vermeiden. ' + QT_TUN);
+R(3,'qt','qt_kontra','qt2','Herzrhythmusstörungen möglich','Beide Mittel können die QT-Zeit im EKG verlängern.','Alternative prüfen. ' + QT_TUN);
+R(2,'qt','qt','qt2','QT-Zeit kann sich verlängern','Das Risiko ist vor allem bei Älteren, Frauen, Herzkranken und Kaliummangel erhöht.',QT_TUN);
+R(2,'qtk','qt_kontra sotalol','diuretikum','Kaliummangel begünstigt Rhythmusstörungen','Entwässerungstabletten senken Kalium und Magnesium.','Kalium im oberen Normbereich halten, EKG-Kontrolle.');
+R(3,'qt','ivabradin','qt','Herzrhythmusstörungen möglich','Langsamer Puls und verlängerte QT-Zeit verstärken sich.','Vermeiden oder EKG-Kontrolle.');
+R(4,'3a4','domperidon','3a4_stark erythromycin fluconazol','Gefährliche Herzrhythmusstörungen','Der Domperidon-Spiegel steigt stark. Laut Fachinformation gegenangezeigt.','Nicht zusammen geben.');
+
+// --- Müdigkeit, Atmung ---
+R(3,'sed','opioid','schlafmittel','Atemstillstand möglich','Opioid und Schlaf-/Beruhigungsmittel dämpfen gemeinsam Atmung und Bewusstsein.','Nur wenn es keine Alternative gibt: niedrigste Dosis, kurz, Angehörige über Warnzeichen informieren.');
+R(3,'sed','opioid','gabapentinoid','Atmung kann gedämpft werden','Besonders gefährlich bei Lungenkrankheit, schwacher Niere und im Alter.','Niedrig dosieren, auf starke Schläfrigkeit achten.');
+R(4,'opi','opioid','naltrexon','Opioid wirkt nicht, schwerer Entzug möglich','Naltrexon blockiert die Opioid-Wirkung vollständig.','Nicht zusammen geben. Opioid muss vorher 7–10 Tage abgesetzt sein.');
+R(3,'opi','buprenorphin','morphin oxycodon hydromorphon fentanyl methadon tapentadol tramadol tilidin codein dihydrocodein','Schmerzmittel behindern sich gegenseitig','Buprenorphin kann andere Opioide verdrängen – Entzug oder schwächere Wirkung.','Nur nach schmerztherapeutischer Absprache.');
+R(2,'opi','opioid','opioid','Zwei Opioide','Ein Retard-Mittel plus Bedarfsmittel kann gewollt sein, sonst droht Überdosierung.','Gesamtdosis prüfen, möglichst denselben Wirkstoff verwenden.');
+R(3,'sed','clozapin','benzo','Kreislauf- und Atemversagen möglich','Selten, aber lebensbedrohlich, vor allem zu Beginn.','Vermeiden oder nur unter Überwachung.');
+R(3,'sed','schlafmittel','schlafmittel','Zwei Schlaf-/Beruhigungsmittel','Verwirrtheit, Stürze und Atemdämpfung.','Auf ein Mittel beschränken.');
+R(2,'sed','sedierend','sedierend','Verstärkte Müdigkeit und Sturzgefahr','Die dämpfende Wirkung addiert sich.','Nicht Auto fahren, auf Stürze achten, kein Alkohol.');
+R(2,'ac','anticholinerg','anticholinerg anticholinerg_leicht','Mundtrockenheit, Verstopfung, Verwirrtheit','Beide Mittel wirken anticholinerg.','Vor allem bei Älteren vermeiden.');
+R(3,'ac','cholinesterase','anticholinerg anticholinerg_leicht blase_ac','Mittel heben sich gegenseitig auf','Das Demenzmittel und das anticholinerge Mittel wirken genau entgegengesetzt.','Alternative suchen, z. B. Mirabegron statt Blasen-Anticholinergikum.');
+R(2,'puls','cholinesterase','betablocker ccb_nondhp digitalis ivabradin amiodaron','Langsamer Puls, Ohnmacht möglich','Das Demenzmittel verlangsamt den Puls zusätzlich.','Puls kontrollieren, bei Schwindel EKG.');
+R(3,'3a4','benzo_3a4','3a4_stark','Beruhigungsmittel wirkt viel stärker und länger','Tiefer Schlaf und Atemdämpfung möglich.','Vermeiden, z. B. Lorazepam oder Oxazepam als Alternative.');
+R(3,'3a4','opioid_3a4','3a4_stark','Opioid wirkt stärker und länger','Atemdämpfung möglich.','Dosis senken und überwachen – ärztlich klären.');
+R(2,'3a4','opioid_3a4 tilidin tramadol','induktor','Opioid wirkt schwächer','Schmerzen oder Entzugserscheinungen möglich.','Wirkung prüfen, nach Absetzen des Mittels Überdosierung beachten.');
+
+// --- Parkinson / Dopamin ---
+R(4,'dopa','dopaminerg','metoclopramid haloperidol','Parkinson verschlechtert sich','Das Mittel blockiert Dopamin und hebt die Parkinson-Behandlung auf.','Nicht zusammen geben. Gegen Übelkeit eher Domperidon (Herz beachten).');
+R(3,'dopa','dopaminerg','dopant','Parkinson kann sich verschlechtern','Das Mittel blockiert Dopamin.','Vermeiden. Falls ein Neuroleptikum nötig ist: fachärztlich eher Quetiapin oder Clozapin.');
+R(3,'dopa','metoclopramid','antipsychotikum','Bewegungsstörungen möglich','Beide Mittel blockieren Dopamin – Krämpfe, Steifigkeit, malignes neuroleptisches Syndrom.','Anderes Mittel gegen Übelkeit wählen.');
+R(4,null,'levodopa','tranylcypromin','Blutdruckkrise möglich','Laut Fachinformation gegenangezeigt.','Nicht zusammen geben.');
+R(1,'abstand','levodopa entacapon','eisen','Einnahme-Abstand nötig','Eisen bindet das Parkinson-Mittel im Darm.','Mindestens 2–3 Stunden Abstand.');
+
+// --- Lithium ---
+R(3,'li','lithium','nsar coxib ass_hoch','Lithium-Vergiftung möglich','Lithium wird langsamer ausgeschieden (Zittern, Verwirrtheit, Durchfall).','Vermeiden; Paracetamol als Alternative ärztlich prüfen. Sonst Lithiumspiegel nach 5–7 Tagen.');
+R(3,'li','lithium','raas thiazid','Lithium-Vergiftung möglich','Lithium wird langsamer ausgeschieden.','Lithiumspiegel engmaschig kontrollieren, Dosis anpassen.');
+R(2,'li','lithium','schleife k_sparend sglt2 metronidazol','Lithiumspiegel kann sich verändern','Flüssigkeits- und Salzhaushalt beeinflussen Lithium.','Spiegel kontrollieren, ausreichend trinken.');
+R(2,'li','lithium','antipsychotikum carbamazepin phenytoin','Nervensystem-Nebenwirkungen möglich','Zittern, Verwirrtheit oder Gangstörungen.','Beobachten, Spiegel kontrollieren.');
+
+// --- Methotrexat, Blutbild, Immunsystem, Krebs ---
+R(4,'mtx','methotrexat','trimethoprim_tag','Lebensbedrohlicher Blutbildschaden','Beide Mittel hemmen den Folsäure-Stoffwechsel.','Nicht zusammen geben. Anderes Antibiotikum wählen.');
+R(4,'mtx','methotrexat','metamizol','Schwerer Blutbildschaden (Agranulozytose)','Die Arzneimittelkommission der Ärzteschaft rät, die Kombination zu vermeiden – vor allem bei Älteren.','Nicht zusammen geben. Bei Fieber oder Halsschmerzen sofort Blutbild.');
+R(3,'mtx','methotrexat','nsar ass_hoch coxib','MTX kann sich anstauen','Die Ausscheidung über die Niere sinkt. Bei niedriger Rheuma-Dosis oft unter Kontrolle möglich.','Nur mit regelmäßiger Kontrolle von Blutbild, Nieren- und Leberwerten.');
+R(3,'mtx','methotrexat','leflunomid','Leber- und Blutbildschäden','Die Giftigkeit addiert sich.','Nur in fachärztlicher Behandlung mit engen Laborkontrollen.');
+R(2,'mtx','methotrexat','penicillin ppi ciprofloxacin ass_low','MTX-Spiegel kann steigen','Die Ausscheidung wird gebremst.','Blutbild und Nierenwerte kontrollieren.');
+R(4,'kmtox','clozapin','kmtox','Schwerer Blutbildschaden möglich','Clozapin darf nicht mit Mitteln kombiniert werden, die selbst das Knochenmark schädigen können.','Nicht zusammen geben.');
+R(3,'kmtox','metamizol','thiopurin fluoropyrimidin leflunomid','Blutbildschaden möglich','Beide Mittel können die weißen Blutkörperchen senken.','Anderes Schmerzmittel wählen.');
+R(2,'kmtox','metamizol','thiamazol carbamazepin cotrimoxazol','Blutbildschaden möglich','Beide Mittel können die weißen Blutkörperchen senken.','Bei Fieber, Halsschmerzen oder Mundgeschwüren sofort Blutbild.');
+R(2,null,'metamizol','calcineurin bupropion sertralin','Metamizol senkt den Spiegel','Der Abbau des anderen Mittels wird beschleunigt.','Wirkung bzw. Spiegel kontrollieren.');
+R(4,null,'thiopurin','allopurinol febuxostat','Lebensbedrohlicher Blutbildschaden','Der Abbau von Azathioprin/Mercaptopurin wird blockiert.','Nicht kombinieren. Mit Allopurinol nur durch Spezialisten bei starker Dosisreduktion (auf etwa ein Viertel).');
+R(3,null,'thiopurin','raas trimethoprim_tag','Blutbildveränderungen möglich','Blutarmut und weniger weiße Blutkörperchen wurden beschrieben.','Blutbild engmaschig kontrollieren.', () => 2);
+R(4,null,'brivudin','fluoropyrimidin','TÖDLICHE Wechselwirkung','Brivudin blockiert den Abbau von 5-FU/Capecitabin. Es gab Todesfälle.','Niemals zusammen und mindestens 4 Wochen Abstand in beide Richtungen. Alternative: Aciclovir oder Valaciclovir.');
+R(3,null,'fluoropyrimidin','phenytoin allopurinol','Wirkung verändert sich','Phenytoin-Spiegel steigt bzw. Capecitabin wirkt schwächer.','Onkologisch klären.');
+R(4,'3a4','calcineurin mtor','johanniskraut','Abstoßungsgefahr','Johanniskraut senkt den Spiegel des Immunmittels stark.','Nicht zusammen geben.');
+R(3,'3a4','calcineurin mtor','3a4_stark 3a4_mittel','Spiegel des Immunmittels steigt','Nierenschäden und Infektionen möglich.','Spiegel engmaschig kontrollieren, Dosis anpassen.');
+R(3,'3a4','calcineurin mtor','induktor','Spiegel des Immunmittels sinkt','Wirkverlust bis zur Abstoßung.','Spiegel engmaschig kontrollieren.');
+R(4,'niere','ciclosporin','tacrolimus','Schwere Nierenschäden','Beide schädigen die Nieren auf demselben Weg.','Nicht zusammen geben.');
+R(4,'3a4','colchicin','3a4_stark ciclosporin','Colchicin-Vergiftung – kann tödlich sein','Colchicin wird kaum noch abgebaut.','Nicht zusammen geben, besonders nicht bei Nieren- oder Leberschwäche.');
+R(3,'3a4','colchicin','3a4_mittel','Colchicin-Vergiftung möglich','Der Abbau wird gebremst.','Dosis reduzieren, bei Durchfall oder Erbrechen sofort stoppen und ärztlich melden.');
+R(3,null,'colestyramin','leflunomid mycophenolat','Mittel wird unwirksam','Colestyramin zieht den Wirkstoff aus dem Körper.','Kombination vermeiden.');
+R(2,null,'allopurinol','amoxicillin amoxiclav ampisulbactam','Hautausschlag häufiger','Allergieähnliche Ausschläge treten häufiger auf.','Bei Ausschlag ärztlich melden.');
+
+// --- Epilepsie ---
+R(4,null,'valproat','carbapenem','Valproat wird unwirksam','Der Spiegel fällt innerhalb weniger Tage – Krampfanfälle.','Kombination vermeiden, anderes Antibiotikum wählen.');
+R(3,null,'valproat','lamotrigin','Schwere Hautreaktionen möglich','Valproat verdoppelt etwa den Lamotrigin-Spiegel.','Lamotrigin halb so hoch und sehr langsam eindosieren. Bei Ausschlag sofort ärztlich melden.');
+R(2,null,'valproat','ass_hoch topiramat phenytoin phenobarbital carbamazepin','Spiegel verändern sich','Benommenheit durch Ammoniak-Anstieg oder veränderte Spiegel möglich.','Spiegel und bei Benommenheit Ammoniak kontrollieren.');
+R(2,null,'lamotrigin','induktor','Lamotrigin wirkt schwächer','Der Abbau wird beschleunigt.','Dosis anpassen.');
+R(3,'3a4','carbamazepin','3a4_stark 3a4_mittel','Carbamazepin-Vergiftung möglich','Schwindel, Doppelbilder, Gangunsicherheit.','Anderes Mittel wählen oder Spiegel kontrollieren.');
+R(4,'3a4','voriconazol','induktor','Voriconazol wird unwirksam','Laut Fachinformation gegenangezeigt (bei Phenytoin nur mit Dosisanpassung).','Nicht zusammen geben.');
+R(4,'3a4','ritonavir','induktor','Paxlovid wird unwirksam','Laut Fachinformation gegenangezeigt.','Nicht zusammen geben.');
+R(4,'3a4','ritonavir','amiodaron dronedaron flecainid clozapin quetiapin','Gefährlich hohe Spiegel','Laut Fachinformation von Paxlovid gegenangezeigt.','Nicht zusammen geben; andere Corona-Behandlung ärztlich klären.');
+R(4,null,'carbamazepin','maoi','Laut Fachinformation gegenangezeigt','Schwere Reaktionen möglich.','Mindestens 2 Wochen Abstand.');
+R(2,null,'phenytoin','fluconazol voriconazol amiodaron fluvoxamin fluoxetin','Phenytoin-Spiegel steigt','Gangunsicherheit, Doppelbilder.','Spiegel kontrollieren.');
+R(4,'3a4','quetiapin','3a4_stark erythromycin','Quetiapin-Spiegel steigt stark','Laut Fachinformation gegenangezeigt – starke Schläfrigkeit, Rhythmusstörungen.','Nicht zusammen geben.');
+R(3,'3a4','quetiapin','fluconazol','Quetiapin-Spiegel steigt','Azol-Pilzmittel sollen nicht kombiniert werden.','Alternative wählen.');
+R(3,'3a4','quetiapin','carbamazepin phenytoin rifampicin phenobarbital johanniskraut','Quetiapin wirkt kaum noch','Der Abbau wird stark beschleunigt.','Alternative fachärztlich klären.');
+
+// --- Verhütung ---
+R(3,'pille','verhuetung','induktor pille_induktor','Verhütung nicht mehr sicher','Die Hormone werden schneller abgebaut – ungewollte Schwangerschaft möglich.','Zusätzlich mit Kondom verhüten, auch 4 Wochen nach Absetzen; besser andere Methode (z. B. Spirale).');
+R(3,'pille','pille','lamotrigin','Lamotrigin-Spiegel sinkt um etwa die Hälfte','Krampfanfälle möglich; in der Pillenpause steigt der Spiegel wieder.','Neurologisch klären, Dosis anpassen.');
+R(2,null,'pille','tizanidin','Tizanidin wirkt stärker','Blutdruckabfall und Müdigkeit.','Niedriger dosieren.');
+
+// --- Kortison ---
+R(3,'3a4','ics dexamethason prednisolon hydrocortison','ritonavir itraconazol','Kortison sammelt sich im Körper an','Cushing-Syndrom und Schwäche der Nebenniere möglich, auch beim Asthma-Spray.','Kurz halten oder anderes Mittel (z. B. Beclometason) ärztlich prüfen.');
+R(2,'3a4','kortison','induktor','Kortison wirkt schwächer','Der Abbau wird beschleunigt.','Dosis ärztlich anpassen.');
+R(2,'bz','kortison','antidiabetikum','Blutzucker steigt','Kortison wirkt den Diabetes-Mitteln entgegen.','Blutzucker häufiger messen, Dosis anpassen.');
+R(3,null,'chinolon','kortison','Sehnenriss möglich','Laut europäischer Arzneimittelbehörde soll die Kombination vermieden werden.','Anderes Antibiotikum. Bei Sehnenschmerz sofort stoppen und Bein schonen.');
+
+// --- Diabetes ---
+R(2,'bz','chinolon','antidiabetikum','Blutzucker kann entgleisen','Unter- und Überzuckerung möglich.','Blutzucker häufiger messen.');
+R(2,'bz','sulfonylharnstoff','trimethoprim_tag clarithromycin azol','Unterzuckerung möglich','Der Abbau der Zuckertablette wird gebremst.','Blutzucker häufiger messen.');
+R(4,'bz','repaglinid','gemfibrozil','Schwere Unterzuckerung','Laut Fachinformation gegenangezeigt.','Nicht zusammen geben.');
+R(2,'bz','insulin','sulfonylharnstoff repaglinid glp1 sglt2','Unterzuckerung häufiger','Mehrere blutzuckersenkende Mittel gleichzeitig (oft gewollt).','Insulin- bzw. Tablettendosis bei Neubeginn anpassen, Blutzucker messen.');
+R(2,'bz','sulfonylharnstoff','glp1 sglt2 repaglinid','Unterzuckerung häufiger','Mehrere blutzuckersenkende Mittel gleichzeitig.','Dosis der Zuckertablette prüfen.');
+R(3,'bz','insulin','pioglitazon','Wassereinlagerung, Herzschwäche','Das Risiko für Herzschwäche steigt.','Auf Gewichtszunahme, dicke Beine und Atemnot achten.');
+R(2,'bz','dpp4','glp1','Doppelter Wirkmechanismus','Beide wirken über denselben Weg, ohne Zusatznutzen.','Eines der Mittel ärztlich überprüfen lassen.');
+R(2,null,'sglt2','diuretikum','Austrocknung, niedriger Blutdruck','Beide Mittel schwemmen Wasser aus.','Ausreichend trinken (falls erlaubt), Blutdruck kontrollieren; bei Durchfall/Fieber ärztlich Pause klären.');
+
+// --- Salz (Natrium) ---
+R(3,'na','desmopressin','hyponatr nsar schleife','Gefährlicher Natriummangel','Wasser wird im Körper zurückgehalten – Verwirrtheit, Krämpfe.','Vermeiden oder Natrium engmaschig kontrollieren.');
+R(2,'na','hyponatr','hyponatr','Natriummangel möglich','Beide Mittel können das Natrium senken (Verwirrtheit, Stürze).','Natrium nach 2–4 Wochen kontrollieren, vor allem ab 65 Jahren.');
+
+// --- Aufnahme im Darm: Abstände ---
+R(2,'abstand','chinolon tetracyclin','kation','Antibiotikum wird unwirksam','Calcium, Eisen, Magnesium und Zink binden das Antibiotikum im Darm. Das gilt auch für Milchprodukte.','Antibiotikum mindestens 2 Stunden vor oder 4–6 Stunden nach dem Mineralstoff einnehmen.');
+R(1,'abstand','levothyroxin','kation','Einnahme-Abstand nötig','Das Schilddrüsenhormon wird schlechter aufgenommen.','L-Thyroxin nüchtern, Mineralstoffe frühestens 4 Stunden später.');
+R(1,'abstand','levothyroxin','ppi','L-Thyroxin kann schwächer wirken','Weniger Magensäure verschlechtert die Aufnahme.','TSH nach 6–8 Wochen kontrollieren.');
+R(1,'abstand','levothyroxin','induktor','L-Thyroxin kann schwächer wirken','Der Abbau wird beschleunigt.','TSH kontrollieren.');
+R(1,'abstand','bisphosphonat','kation','Einnahme-Abstand nötig','Mineralstoffe verhindern die Aufnahme des Knochenmittels.','Knochenmittel nüchtern mit Leitungswasser, Mineralstoffe frühestens 30–60 Minuten später.');
+R(2,'magen','bisphosphonat','nsar ass_hoch','Magen- und Speiseröhrenreizung','Beide Mittel reizen die Schleimhaut.','Aufrecht bleiben nach der Einnahme, Magenbeschwerden melden.');
+R(1,'abstand','eisen','ppi antazida calcium magnesium zink','Eisen wird schlechter aufgenommen','Weniger Magensäure bzw. andere Mineralstoffe stören die Aufnahme.','2–3 Stunden Abstand, Eisenwerte kontrollieren.');
+R(1,'abstand','colestyramin','*','Einnahme-Abstand nötig','Colestyramin bindet viele Arzneimittel im Darm.','Andere Mittel mindestens 1 Stunde vor oder 4–6 Stunden nach Colestyramin.');
+R(1,'abstand','nitrofurantoin mycophenolat','antazida magnesium eisen','Einnahme-Abstand nötig','Mineralstoffe können die Aufnahme stören.','Mindestens 2 Stunden Abstand.');
+R(3,null,'itraconazol posaconazol','ppi antazida famotidin','Pilzmittel wirkt schwächer','Das Pilzmittel braucht Magensäure (je nach Präparat).','Einnahme ärztlich/apothekerlich klären; Itraconazol-Kapseln mit Cola möglich.', () => 2);
+
+/* ---------- Doppelverordnung derselben Wirkstoffklasse ---------- */
+const DOPPELT = [
+  ['nsar', 3, 'Zwei entzündungshemmende Schmerzmittel', 'Kein Zusatznutzen, aber mehr Magenblutungen und Nierenschäden.', 'nsar ass_hoch coxib'],
+  ['acei', 3, 'Zwei ACE-Hemmer'], ['arb', 3, 'Zwei Sartane'], ['betablocker', 3, 'Zwei Betablocker'],
+  ['ccb_dhp', 3, 'Zwei Blutdrucksenker derselben Klasse'], ['ccb_nondhp', 4, 'Verapamil und Diltiazem zusammen'], ['statin', 3, 'Zwei Statine'],
+  ['thiazid', 3, 'Zwei Entwässerungsmittel derselben Klasse'], ['schleife', 3, 'Zwei Schleifendiuretika'],
+  ['ppi', 2, 'Zwei Magensäureblocker'], ['sulfonylharnstoff', 3, 'Zwei Sulfonylharnstoffe'],
+  ['dpp4', 3, 'Zwei Gliptine'], ['glp1', 3, 'Zwei GLP-1-Mittel'], ['sglt2', 3, 'Zwei SGLT2-Hemmer'],
+  ['pde5', 4, 'Zwei Potenzmittel'], ['tca', 3, 'Zwei trizyklische Antidepressiva'], ['laba', 3, 'Zwei lang wirksame Asthma-/COPD-Sprays'],
+  ['lama', 2, 'Zwei ähnliche COPD-Sprays'], ['ics', 2, 'Zwei Kortison-Sprays'], ['nitrat', 2, 'Zwei Nitrate'], ['gabapentinoid', 3, 'Gabapentin und Pregabalin zusammen'],
+  ['kortison', 2, 'Zwei Kortison-Präparate'], ['cholinesterase', 3, 'Zwei Demenzmittel derselben Klasse'],
+].map(([tag, stufe, titel, text, alle]) => ({ tag, stufe, titel, sel: (alle || tag).split(' '),
+  text: text || 'Dieselbe Wirkung wird doppelt gegeben – Überdosierung ohne Zusatznutzen.' }));
+
+// Regeln, die vom Patienten abhängen: Niere, Alter, Schwangerschaft, Allergie, Krankheiten, Dosis, Labor
+
+/* ---------- Auswahllisten ---------- */
+const DIAGNOSEN = {
+  herzschwaeche: 'Herzschwäche (Herzinsuffizienz)', khk: 'Herzinfarkt / KHK / Durchblutungsstörung', schlaganfall: 'Schlaganfall / TIA in der Vorgeschichte',
+  hypertonie: 'Bluthochdruck', bradykardie: 'Langsamer Puls / AV-Block', longqt: 'Verlängerte QT-Zeit', klappe: 'Mechanische Herzklappe',
+  thrombose: 'Thrombose / Lungenembolie in der Vorgeschichte', diabetes: 'Diabetes', asthma: 'Asthma', copd: 'COPD',
+  ulkus: 'Magengeschwür / Magen-Darm-Blutung', leber: 'Schwere Lebererkrankung / Leberzirrhose', pankreatitis: 'Bauchspeicheldrüsenentzündung in der Vorgeschichte',
+  epilepsie: 'Epilepsie / Krampfanfälle', parkinson: 'Parkinson', demenz: 'Demenz', sturz: 'Sturzgefahr', migraeneaura: 'Migräne mit Aura', myasthenie: 'Myasthenia gravis',
+  glaukom: 'Engwinkelglaukom (Grüner Star)', prostata: 'Vergrößerte Prostata / Harnverhalt', gicht: 'Gicht', osteoporose: 'Osteoporose',
+  hyperthyreose: 'Schilddrüsenüberfunktion', hyponatriaemie: 'Natriummangel (früher oder aktuell)', angiooedem: 'Angioödem in der Vorgeschichte',
+  g6pd: 'G6PD-Mangel (Favismus)', alkohol: 'Regelmäßig viel Alkohol', raucher: 'Raucher/in', op: 'Operation / Eingriff geplant',
+};
+const ALLERGIEN = {
+  penicillin: 'Penicillin', cephalosporin: 'Cephalosporine', sulfonamid: 'Sulfonamide (z. B. Cotrimoxazol)', nsar: 'ASS / Ibuprofen / Diclofenac (NSAR)',
+  metamizol: 'Metamizol (Novalgin)', makrolid: 'Makrolide (z. B. Clarithromycin)', chinolon: 'Chinolone (z. B. Ciprofloxacin)', opioid: 'Opioide (z. B. Codein, Morphin)', jod: 'Jod',
+};
+
+/* ---------- Allergie → betroffene Mittel ---------- */
+const ALLERGIE_REGELN = [
+  ['penicillin', 4, 'penicillin', 'Gehört zur Penicillin-Gruppe – allergischer Schock möglich.', 'Nicht anwenden. Anderes Antibiotikum wählen.'],
+  ['penicillin', 2, 'cephalosporin carbapenem', 'Verwandte Antibiotika, Kreuzallergie ist selten, aber möglich.', 'Bei früherem allergischem Schock auf Penicillin nur nach ärztlicher Abklärung.'],
+  ['cephalosporin', 4, 'cephalosporin', 'Gehört zur Cephalosporin-Gruppe.', 'Nicht anwenden, bis allergologisch geklärt.'],
+  ['cephalosporin', 2, 'penicillin carbapenem', 'Verwandte Antibiotika, Kreuzallergie möglich.', 'Nur nach ärztlicher Abklärung.'],
+  ['sulfonamid', 4, 'sulfa_antibiotikum', 'Enthält ein Sulfonamid bzw. wird dazu abgebaut.', 'Nicht anwenden.'],
+  ['sulfonamid', 1, 'sulfa_verwandt', 'Chemisch entfernt verwandt. Eine Kreuzallergie ist unwahrscheinlich, die Fachinformation nennt sie trotzdem.', 'Allergie bei der Ärztin/dem Arzt ansprechen.'],
+  ['nsar', 4, 'nsar ass_low ass_hoch', 'Kreuzreaktion innerhalb dieser Schmerzmittel – Atemnot, Nesselsucht oder Schock möglich.', 'Nicht anwenden.'],
+  ['nsar', 4, 'coxib', 'Laut Fachinformation bei Überempfindlichkeit gegen ASS/NSAR gegenangezeigt, auch wenn es oft vertragen wird.', 'Nur nach allergologischer Testung.'],
+  ['nsar', 3, 'metamizol', 'Bei ASS-/NSAR-Unverträglichkeit mit Asthma oder Nesselsucht gegenangezeigt.', 'Art der Reaktion ärztlich klären.'],
+  ['metamizol', 4, 'metamizol', 'Bekannte Allergie bzw. Unverträglichkeit.', 'Nie wieder anwenden – auch bei früherem Blutbildschaden.'],
+  ['makrolid', 4, 'makrolid', 'Gehört zur selben Gruppe.', 'Nicht anwenden.'], ['chinolon', 4, 'chinolon', 'Gehört zur selben Gruppe.', 'Nicht anwenden.'],
+  ['opioid', 3, 'opioid', 'Mögliche Kreuzreaktion. Übelkeit oder Juckreiz sind oft Nebenwirkungen und keine echte Allergie.', 'Art der Reaktion ärztlich klären.'],
+  ['jod', 3, 'amiodaron', 'Amiodaron enthält sehr viel Jod.', 'Nicht ohne ärztliche Abklärung anwenden.'],
+];
+
+/* ---------- Niere: [Mittel, 'egfr' oder 'crcl', [[unter Grenze, Stufe, Text], …]] ---------- */
+const NIERE = [
+  ['metformin', 'egfr', [[30, 4, 'Unter 30 gegenangezeigt – Gefahr einer Übersäuerung (Laktatazidose).'], [45, 3, 'Bei 30–44 höchstens 1000 mg pro Tag, aufgeteilt auf 2 Gaben; nicht neu beginnen.'], [60, 2, 'Bei 45–59 höchstens 2000 mg pro Tag, Nierenwert alle 3–6 Monate.']]],
+  ['nsar ass_hoch coxib', 'egfr', [[30, 4, 'Bei schwerer Nierenschwäche gegenangezeigt – akutes Nierenversagen möglich.'], [60, 3, 'Kann die Niere weiter schädigen. Möglichst vermeiden.']]],
+  ['dabigatran', 'crcl', [[30, 4, 'Unter 30 ml/min gegenangezeigt.'], [50, 3, 'Bei 30–50 ml/min Dosisreduktion prüfen (meist 2 × 110 mg).']]],
+  ['rivaroxaban', 'crcl', [[15, 4, 'Unter 15 ml/min nicht empfohlen.'], [30, 3, 'Bei 15–29 ml/min nur mit Vorsicht, reduzierte Dosis (bei Vorhofflimmern 15 mg).'], [50, 2, 'Bei Vorhofflimmern 15 mg statt 20 mg pro Tag.']]],
+  ['edoxaban', 'crcl', [[15, 4, 'Unter 15 ml/min nicht empfohlen.'], [51, 3, 'Bei 15–50 ml/min 30 mg statt 60 mg pro Tag.']]],
+  ['apixaban', 'crcl', [[15, 4, 'Unter 15 ml/min nicht empfohlen.'], [30, 3, 'Bei 15–29 ml/min bei Vorhofflimmern 2 × 2,5 mg.']]],
+  ['enoxaparin', 'crcl', [[15, 4, 'Unter 15 ml/min nicht empfohlen (außer bei Dialyse).'], [30, 3, 'Bei 15–29 ml/min Dosis reduzieren.']]],
+  ['spironolacton eplerenon triamteren kalium', 'egfr', [[30, 4, 'Bei schwerer Nierenschwäche gefährlicher Kaliumanstieg.'], [60, 2, 'Kalium engmaschig kontrollieren.']]],
+  ['finerenon', 'egfr', [[25, 4, 'Unter 25 nicht beginnen.'], [60, 2, 'Reduzierte Startdosis (10 mg), Kalium kontrollieren.']]],
+  ['methotrexat', 'egfr', [[30, 4, 'Unter 30 gegenangezeigt – MTX staut sich an.'], [60, 3, 'Bei 30–59 Dosis etwa halbieren, Blutbild engmaschig kontrollieren.']]],
+  ['digoxin', 'egfr', [[60, 3, 'Digoxin staut sich an. Dosis reduzieren und Spiegel kontrollieren; Digitoxin ist weniger nierenabhängig.']]],
+  ['lithium', 'egfr', [[30, 4, 'Bei schwerer Nierenschwäche gegenangezeigt.'], [60, 3, 'Lithium staut sich an. Dosis senken, Spiegel engmaschig kontrollieren.']]],
+  ['gabapentinoid', 'egfr', [[30, 3, 'Dosis deutlich reduzieren – starke Benommenheit möglich.'], [60, 2, 'Dosis reduzieren.']]],
+  ['nitrofurantoin', 'egfr', [[45, 4, 'Unter 45 gegenangezeigt: wirkt nicht und schädigt die Nerven.'], [60, 3, 'Bei eingeschränkter Niere möglichst anderes Antibiotikum.']]],
+  ['allopurinol', 'egfr', [[30, 3, 'Höchstens etwa 100 mg pro Tag, sonst schwere Hautreaktionen möglich.'], [60, 2, 'Mit niedriger Dosis (100 mg) beginnen.']]],
+  ['colchicin', 'egfr', [[30, 4, 'Bei schwerer Nierenschwäche gegenangezeigt – Vergiftungsgefahr.'], [60, 3, 'Dosis reduzieren, nicht wiederholt geben.']]],
+  ['sulfonylharnstoff', 'egfr', [[30, 4, 'Bei schwerer Nierenschwäche gegenangezeigt – langanhaltende Unterzuckerung.'], [60, 3, 'Gefahr von Unterzuckerung. Dosis reduzieren oder anderes Mittel.']]],
+  ['insulin repaglinid', 'egfr', [[60, 2, 'Insulin wirkt länger – Dosis oft niedriger, Blutzucker häufiger messen.']]],
+  ['sglt2', 'egfr', [[45, 2, 'Senkt den Blutzucker kaum noch; Nutzen für Herz/Niere bleibt. Beginn unter eGFR 20 meist nicht empfohlen.']]],
+  ['sitagliptin', 'egfr', [[30, 3, 'Höchstens 25 mg pro Tag.'], [45, 2, 'Höchstens 50 mg pro Tag.']]],
+  ['saxagliptin', 'egfr', [[45, 2, 'Höchstens 2,5 mg pro Tag.']]],
+  ['morphin codein dihydrocodein', 'egfr', [[30, 3, 'Abbauprodukte stauen sich an – Atemdämpfung. Hydromorphon oder Buprenorphin sind oft besser geeignet.'], [60, 2, 'Vorsichtig dosieren, längere Abstände.']]],
+  ['tramadol oxycodon tapentadol', 'egfr', [[30, 3, 'Dosis senken bzw. Abstände verlängern; Tapentadol wird nicht empfohlen.']]],
+  ['trimethoprim_tag', 'egfr', [[15, 4, 'Unter 15 nicht anwenden.'], [30, 3, 'Halbe Dosis; Kalium kontrollieren.'], [60, 2, 'Kalium kontrollieren.']]],
+  ['alendronat', 'egfr', [[35, 4, 'Unter 35 nicht empfohlen.']]], ['risedronat ibandronat', 'egfr', [[30, 4, 'Unter 30 nicht empfohlen bzw. gegenangezeigt.']]],
+  ['denosumab', 'egfr', [[30, 3, 'Gefährlicher Calciummangel möglich – Calcium vor und nach der Spritze kontrollieren.']]],
+  ['dosis_niere', 'egfr', [[30, 3, 'Dosis muss an die Niere angepasst werden.'], [60, 2, 'Dosisanpassung an die Niere prüfen.']]],
+  ['vancomycin gentamicin', 'egfr', [[60, 3, 'Schädigt die Niere – nur mit Spiegelkontrolle.']]],
+  ['thiazid', 'egfr', [[30, 2, 'Wirkt bei schwerer Nierenschwäche kaum noch; laut Fachinformation meist gegenangezeigt.']]],
+  ['raas', 'egfr', [[30, 3, 'Dosis anpassen, Kalium und Nierenwerte engmaschig kontrollieren.'], [60, 1, 'Kalium und Nierenwerte regelmäßig kontrollieren.']]],
+  ['antazida magnesium', 'egfr', [[30, 3, 'Magnesium/Aluminium staut sich an.']]],
+  ['rosuvastatin', 'egfr', [[30, 4, 'Bei schwerer Nierenschwäche gegenangezeigt.'], [60, 2, 'Mit 5 mg beginnen; 40 mg sind gegenangezeigt.']]],
+  ['fibrat', 'egfr', [[30, 4, 'Bei schwerer Nierenschwäche gegenangezeigt.'], [60, 3, 'Dosis reduzieren, Kreatinin kontrollieren.']]],
+  ['duloxetin', 'egfr', [[30, 4, 'Unter 30 gegenangezeigt.']]], ['venlafaxin citalopram escitalopram mirtazapin paroxetin', 'egfr', [[30, 2, 'Vorsichtig und niedriger dosieren.']]],
+  ['tizanidin', 'egfr', [[25, 3, 'Mit 2 mg einmal täglich beginnen.']]], ['baclofen', 'egfr', [[30, 4, 'Staut sich an – Verwirrtheit bis Koma. Nicht empfohlen.'], [60, 3, 'Dosis deutlich reduzieren.']]],
+  ['pramipexol amantadin', 'egfr', [[50, 3, 'Dosis reduzieren – Verwirrtheit möglich.']]], ['memantin', 'egfr', [[30, 2, 'Höchstens 10 mg pro Tag.']]],
+  ['sotalol atenolol', 'egfr', [[30, 4, 'Staut sich an – sehr langsamer Puls / Rhythmusstörungen.'], [60, 3, 'Dosis reduzieren.']]], ['bisoprolol', 'egfr', [[20, 2, 'Höchstens 10 mg pro Tag.']]],
+  ['ranolazin', 'egfr', [[30, 4, 'Unter 30 gegenangezeigt.'], [60, 2, 'Vorsichtig dosieren.']]], ['flecainid', 'egfr', [[35, 3, 'Höchstens 100 mg pro Tag, Spiegel/EKG kontrollieren.']]],
+  ['desmopressin', 'egfr', [[50, 4, 'Unter 50 gegenangezeigt – Natriummangel.']]], ['metamizol', 'egfr', [[30, 2, 'Keine hohen Dosen über längere Zeit.']]],
+  ['cetirizin', 'egfr', [[50, 2, 'Halbe Dosis (5 mg).']]], ['solifenacin tolterodin trospium', 'egfr', [[30, 2, 'Dosis reduzieren (z. B. Solifenacin höchstens 5 mg).']]],
+  ['metoclopramid domperidon', 'egfr', [[30, 3, 'Dosis halbieren bzw. seltener geben.']]], ['calcineurin', 'egfr', [[60, 3, 'Kann die Niere schädigen – Spiegel und Nierenwert engmaschig kontrollieren.']]],
+];
+
+/* ---------- Krankheit: [Krankheit, Stufe, Mittel, Text, Was tun] ---------- */
+const KRANKHEIT = [
+  ['herzschwaeche', 4, 'diclofenac coxib', 'Bei Herzschwäche gegenangezeigt – verschlechtert die Herzleistung.', 'Nicht anwenden.'],
+  ['herzschwaeche', 3, 'nsar ass_hoch', 'Wassereinlagerung, Herzschwäche kann entgleisen. Bei schwerer Form gegenangezeigt.', 'Möglichst vermeiden, z. B. Paracetamol ärztlich prüfen.'],
+  ['herzschwaeche', 4, 'ccb_nondhp pioglitazon dronedaron flecainid itraconazol domperidon', 'Bei Herzschwäche gegenangezeigt bzw. schädlich.', 'Nicht anwenden, Alternative klären.'],
+  ['herzschwaeche', 3, 'moxonidin saxagliptin tca sotalol', 'Kann die Herzschwäche verschlechtern.', 'Kardiologisch klären.'], ['herzschwaeche', 2, 'kortison alpha1 pregabalin', 'Wassereinlagerung möglich.', 'Täglich wiegen; bei +2 kg in 3 Tagen ärztlich melden.'],
+  ['khk', 4, 'diclofenac coxib triptan flecainid', 'Bei Herzinfarkt/Durchblutungsstörung gegenangezeigt.', 'Nicht anwenden.'], ['khk', 3, 'nsar pseudoephedrin stimulans hormonersatz', 'Erhöht das Risiko für Herzinfarkt.', 'Möglichst vermeiden.'], ['khk', 4, 'pille', 'Laut Fachinformation gegenangezeigt – Infarktgefahr.', 'Andere Verhütung wählen.'],
+  ['schlaganfall', 4, 'diclofenac coxib triptan prasugrel pille pseudoephedrin', 'Nach Schlaganfall/TIA gegenangezeigt.', 'Nicht anwenden.'], ['schlaganfall', 3, 'nsar hormonersatz stimulans antipsychotikum', 'Erhöht das Schlaganfallrisiko.', 'Möglichst vermeiden, ärztlich klären.'],
+  ['hypertonie', 3, 'pseudoephedrin stimulans', 'Kann den Blutdruck gefährlich erhöhen.', 'Vermeiden bzw. nur bei gut eingestelltem Blutdruck.'], ['hypertonie', 3, 'etoricoxib', 'Bei Blutdruck dauerhaft über 140/90 gegenangezeigt.', 'Blutdruck kontrollieren.'], ['hypertonie', 2, 'nsar snri kortison triptan ass_hoch pille', 'Kann den Blutdruck erhöhen.', 'Blutdruck regelmäßig messen.'],
+  ['bradykardie', 4, 'betablocker ccb_nondhp ivabradin amiodaron', 'Verlangsamt den Puls weiter (ohne Schrittmacher gegenangezeigt).', 'Nicht anwenden, kardiologisch klären.'], ['bradykardie', 3, 'digitalis cholinesterase zentral_rr flecainid tizanidin', 'Verlangsamt den Puls zusätzlich.', 'EKG-Kontrolle, kardiologisch klären.'],
+  ['longqt', 4, 'qt', 'Verlängert die QT-Zeit weiter – lebensgefährliche Rhythmusstörungen.', 'Nicht anwenden.'], ['longqt', 3, 'qt2', 'Kann die QT-Zeit verlängern.', 'Nur nach EKG und kardiologischer Rücksprache.'],
+  ['klappe', 4, 'doak', 'Bei mechanischer Herzklappe gegenangezeigt – Gerinnsel an der Klappe.', 'Hier wird ein Vitamin-K-Gegenspieler (z. B. Phenprocoumon) verwendet.'],
+  ['thrombose', 4, 'ostrogen hormonersatz', 'Östrogene erhöhen das Thromboserisiko (Tabletten gegenangezeigt).', 'Andere Methode ärztlich klären.'], ['thrombose', 3, 'tamoxifen', 'Erhöht das Thromboserisiko.', 'Onkologisch klären.'],
+  ['diabetes', 2, 'kortison thiazid olanzapin clozapin chinolon betablocker', 'Kann den Blutzucker verändern oder Unterzuckerungszeichen verdecken.', 'Blutzucker häufiger kontrollieren.'],
+  ['asthma', 4, 'bb_ns', 'Kann einen schweren Asthmaanfall auslösen.', 'Nicht anwenden.'], ['asthma', 3, 'bb_sel nsar ass_hoch ass_low', 'Kann bei einem Teil der Betroffenen einen Asthmaanfall auslösen.', 'Fragen, ob es früher vertragen wurde; ärztlich klären.'], ['asthma', 3, 'metamizol', 'Bei Schmerzmittel-Asthma gegenangezeigt.', 'Fragen, ob es früher vertragen wurde.'], ['asthma', 2, 'opioid', 'Kann die Atmung dämpfen, im Anfall gegenangezeigt.', 'Vorsichtig dosieren.'],
+  ['copd', 3, 'bb_ns opioid schlafmittel gabapentinoid', 'Kann Atmung bzw. Bronchien beeinträchtigen.', 'Nur nach ärztlicher Abwägung, niedrig dosieren.'],
+  ['ulkus', 4, 'nsar ass_hoch', 'Nach Magengeschwür/Blutung gegenangezeigt – erneute Blutung.', 'Nicht anwenden.'], ['ulkus', 3, 'coxib ass_low tah antikoag bisphosphonat', 'Erhöhtes Risiko für Magenblutung oder Schleimhautschäden.', 'Nur mit Magenschutz und ärztlicher Abwägung.'], ['ulkus', 2, 'ssri snri kortison', 'Erhöht das Blutungsrisiko leicht.', 'Magenschutz erwägen.'],
+  ['leber', 4, 'methotrexat valproat duloxetin agomelatin leflunomid fibrat ranolazin pioglitazon naltrexon', 'Bei schwerer Lebererkrankung gegenangezeigt.', 'Nicht anwenden.'], ['leber', 3, 'paracetamol', 'Leberschäden möglich.', 'Höchstens 2 g pro Tag und kurz; bei schwerer Leberschwäche ärztlich klären.'], ['leber', 3, 'statin metformin doak vka nsar ass_hoch tizanidin colchicin schlafmittel sulfonylharnstoff coxib flucloxacillin amiodaron', 'Wird langsamer abgebaut oder kann die Leber belasten; je nach Schwere gegenangezeigt.', 'Leberwerte prüfen und ärztlich klären.'], ['leber', 2, 'opioid tca carbamazepin ssri antipsychotikum amoxiclav ppi', 'Wird langsamer abgebaut.', 'Niedriger dosieren.'],
+  ['pankreatitis', 3, 'glp1 dpp4 valproat', 'Kann eine erneute Entzündung begünstigen.', 'Bei starken Bauchschmerzen sofort absetzen und ärztlich klären.'],
+  ['epilepsie', 4, 'bupropion', 'Bei Krampfleiden gegenangezeigt.', 'Nicht anwenden.'], ['epilepsie', 3, 'krampf penicillinv meropenem ginkgo', 'Kann Krampfanfälle begünstigen.', 'Alternative wählen.'],
+  ['parkinson', 4, 'metoclopramid haloperidol', 'Verschlechtert Parkinson deutlich, gegenangezeigt.', 'Nicht anwenden.'], ['parkinson', 3, 'dopant', 'Kann Parkinson verschlechtern.', 'Alternative wählen; als Neuroleptikum eher Quetiapin/Clozapin.'],
+  ['demenz', 3, 'anticholinerg schlafmittel antipsychotikum', 'Kann Verwirrtheit, Stürze und bei Neuroleptika die Sterblichkeit erhöhen.', 'Nur wenn unvermeidbar, niedrig dosiert und kurz.'], ['demenz', 2, 'anticholinerg_leicht', 'Kann das Gedächtnis verschlechtern.', 'Notwendigkeit prüfen.'],
+  ['sturz', 3, 'schlafmittel tca antipsychotikum', 'Erhöht das Sturzrisiko deutlich.', 'Notwendigkeit prüfen, langsam reduzieren.'], ['sturz', 2, 'opioid gabapentinoid muskelrelaxans h1_sed alpha1 mirtazapin', 'Kann Stürze begünstigen.', 'Langsam aufstehen, Stolperfallen beseitigen.'],
+  ['migraeneaura', 4, 'pille', 'Bei Migräne mit Aura gegenangezeigt – Schlaganfallrisiko.', 'Verhütung ohne Östrogen wählen.'],
+  ['myasthenie', 4, 'schlafmittel aminoglykosid blase_ac', 'Kann eine lebensgefährliche Muskelschwäche auslösen bzw. ist gegenangezeigt.', 'Nicht anwenden.'], ['myasthenie', 3, 'chinolon makrolid betablocker magnesium ccb_nondhp statin', 'Kann die Muskelschwäche verschlechtern.', 'Neurologisch klären.'],
+  ['glaukom', 4, 'tca anticholinerg', 'Kann einen Glaukomanfall auslösen (bei unbehandeltem Engwinkelglaukom gegenangezeigt).', 'Augenärztlich klären.'], ['glaukom', 3, 'topiramat pseudoephedrin stimulans anticholinerg_leicht', 'Kann den Augendruck erhöhen.', 'Augenärztlich klären.'], ['glaukom', 2, 'ssri snri lama', 'Kann den Augendruck erhöhen.', 'Bei Augenschmerz oder Sehstörung sofort zum Arzt.'],
+  ['prostata', 3, 'anticholinerg pseudoephedrin blase_ac', 'Kann einen Harnverhalt auslösen.', 'Vermeiden oder urologisch klären.'], ['prostata', 2, 'opioid lama anticholinerg_leicht', 'Wasserlassen kann schwerer werden.', 'Bei fehlendem Urin sofort zum Arzt.'],
+  ['gicht', 3, 'thiazid', 'Erhöht die Harnsäure und kann Gichtanfälle auslösen.', 'Alternative prüfen.'], ['gicht', 2, 'schleife ass_low', 'Kann die Harnsäure erhöhen.', 'Harnsäure kontrollieren.'],
+  ['osteoporose', 3, 'kortison pioglitazon', 'Fördert Knochenbrüche.', 'Dosis so niedrig wie möglich, Knochenschutz klären.'], ['osteoporose', 2, 'ppi induktor', 'Langzeitanwendung kann Knochenbrüche begünstigen.', 'Notwendigkeit prüfen, Vitamin D klären.'],
+  ['hyperthyreose', 4, 'levothyroxin', 'Bei unbehandelter Überfunktion gegenangezeigt.', 'TSH kontrollieren.'], ['hyperthyreose', 4, 'amiodaron', 'Enthält viel Jod – Überfunktion kann entgleisen.', 'Endokrinologisch klären.'], ['hyperthyreose', 3, 'pseudoephedrin theophyllin stimulans beta2', 'Verstärkt Herzrasen.', 'Vermeiden.'],
+  ['hyponatriaemie', 4, 'desmopressin', 'Gegenangezeigt.', 'Nicht anwenden.'], ['hyponatriaemie', 3, 'hyponatr', 'Kann das Natrium weiter senken.', 'Natrium kontrollieren, Alternative prüfen.'],
+  ['angiooedem', 4, 'acei arni aliskiren', 'Lebensgefährliche Schwellung im Hals möglich.', 'Nicht anwenden.'], ['angiooedem', 3, 'arb dpp4', 'Schwellungen sind seltener, aber möglich.', 'Nur unter ärztlicher Beobachtung beginnen.'],
+  ['g6pd', 4, 'nitrofurantoin sulfa_antibiotikum metamizol', 'Kann die roten Blutkörperchen zerstören.', 'Nicht anwenden.'], ['g6pd', 2, 'hydroxychloroquin chinolon ass_hoch', 'Blutarmut möglich.', 'Blutbild kontrollieren.'],
+  ['alkohol', 4, 'bupropion', 'Bei Alkoholentzug gegenangezeigt – Krampfanfälle.', 'Ärztlich klären.'], ['alkohol', 3, 'schlafmittel opioid paracetamol metformin metronidazol methotrexat gabapentinoid muskelrelaxans h1_sed', 'Alkohol verstärkt Müdigkeit, Leberschäden oder Unverträglichkeiten.', 'Kein Alkohol während der Einnahme; Trinkmenge ärztlich ansprechen.'], ['alkohol', 2, 'antikoag nsar ass_hoch', 'Blutungen häufiger.', 'Alkohol meiden.'],
+  ['raucher', 2, 'theophyllin clozapin olanzapin', 'Rauchen senkt den Spiegel. Bei Rauchstopp steigt er – Vergiftung möglich.', 'Rauchstopp ankündigen, Dosis anpassen.'],
+  ['op', 3, 'antikoag tah_stark', 'Blutungsgefahr beim Eingriff.', 'Pause rechtzeitig mit Praxis/Klinik absprechen – nie selbst absetzen.'], ['op', 3, 'sglt2', 'Übersäuerung (Ketoazidose) möglich.', 'In der Regel etwa 3 Tage vorher pausieren – ärztlich absprechen.'], ['op', 2, 'ass_low metformin glp1 nsar ginkgo lithium raas mtor', 'Vor Eingriffen eventuell pausieren (GLP-1: Mageninhalt bei Narkose).', 'Narkosegespräch: vollständige Medikamentenliste mitnehmen.'], ['op', 2, 'kortison betablocker', 'Darf vor einer Operation nicht einfach weggelassen werden.', 'Weitergabe bzw. Dosis im Narkosegespräch klären.'],
+];
+
+/* ---------- Schwangerschaft: [Stufe oder Funktion(ssw), Mittel, Text] (erster Treffer zählt) ---------- */
+const abSSW = (w, spaet, frueh, unbekannt = spaet) => s => (s == null ? unbekannt : s >= w ? spaet : frueh);
+const SCHWANGER = [
+  [4, 'valproat', 'Schwere Fehlbildungen und Entwicklungsstörungen.'], [4, 'retinoid', 'Schwerste Fehlbildungen – streng verboten.'], [4, 'methotrexat leflunomid mycophenolat', 'Schwere Fehlbildungen und Fehlgeburten.'],
+  [4, 'vka', 'Fehlbildungen und Blutungen beim Kind.'], [4, 'doak', 'Nicht empfohlen bzw. gegenangezeigt; meist wird auf Heparin umgestellt.'], [4, 'raas', 'Schädigt Nieren und Leben des Kindes, vor allem ab dem 4. Monat.'],
+  [4, 'misoprostol', 'Kann eine Fehlgeburt auslösen.'], [4, 'fluoropyrimidin tamoxifen', 'Schädigt das ungeborene Kind.'], [4, 'topiramat', 'Fehlbildungen und Entwicklungsstörungen.'], [4, 'ari5', 'Fehlbildungen bei Jungen; zerbrochene Tabletten nicht berühren.'], [4, 'statin', 'Laut Fachinformation gegenangezeigt.'], [4, 'amiodaron dronedaron', 'Schilddrüsen- und Herzschäden beim Kind.'], [4, 'mra', 'Hormonwirkung auf das Kind möglich.'],
+  [abSSW(28, 4, 3), 'coxib', 'Gegenangezeigt bzw. nicht empfohlen; im letzten Drittel Herz- und Nierenschäden beim Kind.'],
+  [s => (s == null || s >= 28 ? 4 : s >= 20 ? 3 : 2), 'nsar ass_hoch', 'Ab der 28. Woche verboten (Herz- und Nierenschäden beim Kind), ab der 20. Woche nur nach ärztlicher Anweisung.'],
+  [abSSW(28, 4, 3), 'metamizol', 'Im letzten Drittel gegenangezeigt, vorher nur ausnahmsweise.'], [abSSW(16, 4, 3), 'tetracyclin', 'Ab der 16. Woche Schäden an Zähnen und Knochen.'],
+  [3, 'carbamazepin phenytoin phenobarbital', 'Erhöhtes Fehlbildungsrisiko. Trotzdem NICHT plötzlich absetzen.'], [3, 'lithium', 'Risiko für Herzfehler; Spiegel engmaschig kontrollieren.'], [3, 'chinolon aminoglykosid azol trimethoprim_tag clarithromycin', 'Nicht Mittel der ersten Wahl.'], [3, 'schlafmittel opioid', 'Atem- und Entzugsprobleme beim Neugeborenen möglich.'], [3, 'paroxetin', 'Leicht erhöhtes Risiko für Herzfehler. Nicht plötzlich absetzen.'], [3, 'atenolol thiazid', 'Kann das Wachstum bzw. die Versorgung des Kindes beeinträchtigen.'], [3, 'sglt2 glp1 sulfonylharnstoff dpp4 pioglitazon', 'Umstellung auf Insulin ist üblich.'], [3, 'thiamazol', 'Im 1. Drittel Fehlbildungen möglich; oft Wechsel auf Propylthiouracil.'], [3, 'bisphosphonat denosumab', 'Nicht empfohlen.'], [3, 'verhuetung hormonersatz', 'Wird in der Schwangerschaft nicht gebraucht – absetzen.'], [3, 'calcineurin mtor colchicin brivudin ritonavir fibrat', 'Nur nach Spezialberatung.'],
+  [2, 'ssri snri', 'Meist fortführbar. Nicht plötzlich absetzen, Geburt in Klinik mit Kinderstation planen.'], [2, 'metformin betablocker kortison schleife thiopurin ondansetron triptan tca antipsychotikum', 'Anwendung möglich, aber ärztlich begleiten.'],
+  [1, 'ass_low', 'Niedrig dosiert wird es teils gezielt eingesetzt (Vorbeugung von Schwangerschaftsvergiftung).'], [1, 'paracetamol', 'Mittel der Wahl bei Schmerzen und Fieber – so kurz und niedrig wie nötig.'], [1, 'penicillin cephalosporin', 'Gut erprobt.'], [1, 'levothyroxin', 'Weiternehmen! Bedarf steigt oft, TSH alle 4–6 Wochen.'], [1, 'insulin folsaeure', 'Gut geeignet, Dosis ärztlich anpassen.'], [1, 'heparin enoxaparin', 'Gerinnungshemmer der Wahl.'], [1, 'levetiracetam lamotrigin', 'Bevorzugte Epilepsiemittel, Spiegel kontrollieren.'],
+];
+const STILLZEIT = [
+  [4, 'methotrexat fluoropyrimidin leflunomid mycophenolat retinoid amiodaron', 'Nicht mit dem Stillen vereinbar.'], [4, 'codein tramadol dihydrocodein', 'Atemstillstand beim Säugling möglich.'],
+  [3, 'lithium statin doak opioid ostrogen topiramat chinolon thiazid', 'Nicht empfohlen oder nur mit ärztlicher Begleitung.'], [3, 'schlafmittel sedierend', 'Säugling kann schläfrig werden und schlecht trinken.'], [2, 'tetracyclin ssri snri betablocker metamizol metronidazol', 'Nur kurz bzw. nach ärztlicher Rücksprache.'],
+  [1, 'paracetamol ibuprofen penicillin cephalosporin levothyroxin insulin heparin vka', 'Gilt in üblicher Dosis als mit dem Stillen vereinbar.'],
+];
+
+/* ---------- Alter ---------- */
+const ALTER = [
+  // [Bedingung(alter), Stufe, Mittel, Text, Was tun]
+  [a => a >= 65, 3, 'schlafmittel', 'Ab 65 ungünstig (PRISCUS-Liste): Stürze, Verwirrtheit, Abhängigkeit.', 'Kurz und niedrig dosieren; nach langer Einnahme nur langsam ausschleichen.'],
+  [a => a >= 65, 2, 'tca h1_sed blase_ac', 'Ab 65 ungünstig: Verwirrtheit, Verstopfung, Stürze.', 'Alternative prüfen.'],
+  [a => a >= 65, 2, 'nsar ass_hoch coxib', 'Ab 65 mehr Magenblutungen, Nieren- und Herzprobleme.', 'Niedrigste Dosis, höchstens wenige Tage, Magenschutz prüfen.'],
+  [a => a >= 65, 2, 'sulfonylharnstoff', 'Ab 65 häufiger schwere Unterzuckerungen.', 'Alternative prüfen.'],
+  [a => a >= 65, 2, 'muskelrelaxans doxazosin', 'Ab 65 ungünstig: Benommenheit, Blutdruckabfall, Stürze.', 'Notwendigkeit prüfen.'],
+  [a => a >= 65, 1, 'ppi', 'Dauereinnahme über 8 Wochen gilt ab 65 als ungünstig (PRISCUS 2.0).', 'Regelmäßig prüfen, ob der Magenschutz noch nötig ist.'],
+  [a => a > 60, 2, 'chinolon', 'Ab 60 mehr Sehnenrisse, Verwirrtheit und Gefäßprobleme.', 'Nur wenn kein anderes Antibiotikum passt.'],
+  [a => a >= 75, 3, 'prasugrel', 'Ab 75 allgemein nicht empfohlen, sonst nur 5 mg.', 'Kardiologisch klären.'],
+  [a => a >= 80, 3, 'dabigatran', 'Ab 80 Jahren reduzierte Dosis (2 × 110 mg).', 'Dosis prüfen.'],
+  [a => a < 18, 3, 'ass_hoch ass_low', 'Bei Kindern und Jugendlichen mit Fieber droht das lebensgefährliche Reye-Syndrom.', 'Nur auf ausdrückliche ärztliche Anweisung.'],
+  [a => a < 12, 4, 'codein tramadol', 'Unter 12 Jahren gefährliche Atemdämpfung möglich (Codein verboten).', 'Nicht anwenden, kinderärztlich klären.'],
+  [a => a >= 12 && a < 18, 3, 'codein', 'Unter 18 bei Atemproblemen oder nach Mandel-OP verboten.', 'Kinderärztlich klären.'],
+  [a => a < 8, 4, 'tetracyclin', 'Bleibende Zahnverfärbungen und Knochenstörungen.', 'Nicht anwenden.'],
+  [a => a < 18, 3, 'chinolon', 'Bei Kindern nur in Ausnahmefällen (Gelenkschäden).', 'Kinderärztlich klären.'],
+  [a => a < 12, 3, 'loperamid', 'Unter 2 Jahren verboten, unter 12 nur auf ärztliche Verordnung.', 'Kinderärztlich klären.'],
+  [a => a < 18, 3, 'metoclopramid', 'Krampfartige Bewegungsstörungen; unter 1 Jahr verboten.', 'Nur zweite Wahl, höchstens 5 Tage.'],
+  [a => a < 6, 4, 'h1_sed', 'Atemstillstand bei Kleinkindern möglich.', 'Nicht ohne kinderärztliche Anweisung.'],
+];
+
+/* ---------- Tageshöchstdosen Erwachsene in mg ---------- */
+const HOECHST = {
+  paracetamol: 4000, ibuprofen: 2400, diclofenac: 150, naproxen: 1250, metamizol: 4000, etoricoxib: 120, celecoxib: 400, meloxicam: 15, piroxicam: 20, indometacin: 200, ass500: 3000, ass100: 325,
+  tramadol: 400, tapentadol: 500, tilidin: 600, simvastatin: 40, atorvastatin: 80, rosuvastatin: 40, pravastatin: 40, fluvastatin: 80,
+  amlodipin: 10, lercanidipin: 20, ramipril: 10, enalapril: 40, lisinopril: 80, candesartan: 32, valsartan: 320, telmisartan: 80, olmesartan: 40, irbesartan: 300, losartan: 150, bisoprolol: 20, nebivolol: 10, carvedilol: 100, metoprolol: 400,
+  citalopram: 40, escitalopram: 20, sertralin: 200, fluoxetin: 80, paroxetin: 60, venlafaxin: 375, duloxetin: 120, mirtazapin: 45, bupropion: 300, amitriptylin: 150, agomelatin: 50, quetiapin: 800, olanzapin: 20, risperidon: 16, aripiprazol: 30,
+  metformin: 3000, sitagliptin: 100, empagliflozin: 25, dapagliflozin: 10, glimepirid: 6, zopiclon: 7.5, zolpidem: 10, lorazepam: 7.5, pregabalin: 600, gabapentin: 3600, levetiracetam: 3000, domperidon: 30, metoclopramid: 30, hydroxyzin: 100,
+  dabigatran: 300, edoxaban: 60, apixaban: 20, rivaroxaban: 30, clopidogrel: 75, ticagrelor: 180, allopurinol: 900, febuxostat: 120, sildenafil: 100, tadalafil: 20, vardenafil: 20, cetirizin: 10, loratadin: 10, loperamid: 16, donepezil: 10, memantin: 20, doxazosin: 16, tamsulosin: 0.4, torasemid: 200, spironolacton: 400, moxonidin: 0.6,
+};
+// Abweichende Höchstdosen ab 65 Jahren
+const HOECHST_65 = { citalopram: 20, escitalopram: 10, hydroxyzin: 50, zopiclon: 3.75, zolpidem: 5 };
+
+/* ---------- Hinweise zu Einnahme (e), Kontrollen (k) und Warnzeichen (w) ---------- */
+const HINWEISE = [
+  ['levothyroxin', { e: 'Nüchtern mit Wasser, mindestens 30 Minuten vor dem Frühstück und Kaffee.', k: 'TSH', w: 'Herzrasen, Schwitzen, Gewichtsverlust' }],
+  ['methotrexat', { e: 'Bei Rheuma/Psoriasis NUR EINMAL PRO WOCHE, immer am selben Wochentag. Tägliche Einnahme kann tödlich sein. Folsäure meist am Folgetag.', k: 'Blutbild, Leber- und Nierenwerte', w: 'Fieber, Halsschmerzen, wunder Mund, trockener Husten, Atemnot' }],
+  ['vka', { e: 'Täglich zur gleichen Zeit, Dosis nach INR. Gleichmäßig viel grünes Gemüse (Vitamin K).', k: 'INR', w: 'Schwarzer Stuhl, Blut im Urin, starkes Kopfweh, große blaue Flecken' }],
+  ['doak', { e: 'Regelmäßig nehmen, keine Dosis auslassen.', k: 'Nieren- und Leberwerte, Blutbild (mind. jährlich)', w: 'Schwarzer Stuhl, Blut im Urin, starkes Kopfweh nach Sturz' }], ['rivaroxaban', { e: '15/20 mg immer mit einer Mahlzeit.' }], ['dabigatran', { e: 'Kapsel nie öffnen, mit viel Wasser schlucken, in der Originalpackung lassen.' }],
+  ['heparin enoxaparin', { k: 'Blutplättchen, Nierenwert', w: 'Blutungen, neue Schwellung am Bein' }], ['tah', { w: 'Schwarzer Stuhl, ungewöhnliche Blutungen', e: 'Nach Stent nie eigenmächtig absetzen.' }],
+  ['nsar ass_hoch', { e: 'Zum Essen, so kurz wie möglich, genug trinken.', w: 'Magenschmerzen, schwarzer Stuhl, weniger Urin, dicke Beine' }], ['coxib', { e: 'So kurz und niedrig dosiert wie möglich.', k: 'Blutdruck', w: 'Brustschmerz, dicke Beine' }],
+  ['paracetamol', { e: 'Mindestens 6 Stunden Abstand; in vielen Erkältungsmitteln ebenfalls enthalten.', w: 'Übelkeit, gelbe Haut' }], ['metamizol', { k: 'Blutbild bei längerer Einnahme', w: 'Fieber, Halsschmerzen, wunder Mund → sofort absetzen und zum Arzt' }],
+  ['opioid', { e: 'Gegen Verstopfung meist ein Abführmittel dazu. Kein Alkohol, nicht abrupt absetzen.', w: 'Starke Schläfrigkeit, langsame Atmung' }], ['fentanyl', { e: 'Pflaster vor Wärme schützen (Wärmflasche, Sauna, Fieber), altes Pflaster entfernen.' }],
+  ['schlafmittel', { e: 'Möglichst nicht länger als 2–4 Wochen, nicht abrupt absetzen, kein Alkohol.', w: 'Stürze, Verwirrtheit' }],
+  ['raas', { k: 'Kalium, Nierenwerte, Blutdruck', e: 'Bei Durchfall/Erbrechen ärztlich klären, ob pausiert wird.', w: 'Schwindel, Schwellung im Gesicht' }], ['acei', { w: 'Trockener Reizhusten' }], ['diuretikum', { e: 'Morgens nehmen.', k: 'Kalium, Natrium, Nierenwerte, Gewicht', w: 'Muskelkrämpfe, Schwindel' }], ['hct', { e: 'Sonnenschutz verwenden (Hautkrebsrisiko bei Langzeiteinnahme).' }], ['k_sparend kalium', { k: 'Kalium, Nierenwerte', w: 'Muskelschwäche, Herzstolpern' }],
+  ['betablocker', { e: 'Nie plötzlich absetzen.', k: 'Puls, Blutdruck', w: 'Puls unter 50, Atemnot, Schwindel' }], ['ccb_dhp', { w: 'Geschwollene Knöchel, Schwindel', e: 'Keine Grapefruit.' }], ['ccb_nondhp', { k: 'Puls, EKG', e: 'Keine Grapefruit.', w: 'Verstopfung, langsamer Puls' }],
+  ['digitalis', { k: 'Digitalis-Spiegel, Kalium, Nierenwert', w: 'Übelkeit, Farbensehen (gelb), Herzstolpern' }], ['amiodaron', { e: 'Sonnenschutz, keine Grapefruit.', k: 'Schilddrüse, Leber, Lunge, Augen, EKG', w: 'Husten, Atemnot, Sehstörungen' }], ['nitrat', { e: 'Niemals mit Potenzmitteln.', w: 'Schwindel, Kopfschmerz' }],
+  ['statin', { k: 'Leberwerte, CK bei Beschwerden', w: 'Muskelschmerzen, dunkler Urin' }], ['simvastatin lovastatin', { e: 'Abends nehmen, keine Grapefruit.' }], ['atorvastatin', { e: 'Keine großen Mengen Grapefruit.' }],
+  ['metformin', { e: 'Zum Essen. Bei Kontrastmittel, Durchfall, Fieber oder Narkose ärztlich Pause klären.', k: 'Nierenwert, Vitamin B12', w: 'Übelkeit, schnelle Atmung, starke Schwäche' }], ['hypo', { e: 'Traubenzucker dabeihaben, Mahlzeiten nicht auslassen.', k: 'Blutzucker, HbA1c', w: 'Zittern, Schwitzen, Verwirrtheit (Unterzucker)' }], ['sglt2', { e: 'Bei Fieber, Durchfall oder Fasten ärztlich Pause klären.', w: 'Übelkeit, Bauchschmerz, tiefe Atmung (Ketoazidose auch bei normalem Zucker), Pilzinfektion' }], ['glp1', { w: 'Anhaltendes Erbrechen, starke Bauchschmerzen', e: 'Meist 1 × pro Woche (je nach Präparat).' }],
+  ['ssri snri', { e: 'Wirkt erst nach 2–4 Wochen, nicht plötzlich absetzen.', k: 'Natrium (ab 65)', w: 'Unruhe, Suizidgedanken zu Beginn' }], ['qt_kontra', { k: 'EKG, Kalium', w: 'Ohnmacht, Herzstolpern' }], ['lithium', { e: 'Genug trinken, Salzzufuhr gleichmäßig halten.', k: 'Lithiumspiegel, Niere, Schilddrüse', w: 'Zittern, Durchfall, Verwirrtheit, Gangunsicherheit' }], ['clozapin', { k: 'Blutbild (vorgeschrieben: 18 Wochen wöchentlich, dann monatlich)', w: 'Fieber, Halsschmerzen, starke Verstopfung, Brustschmerz' }], ['antipsychotikum', { k: 'Gewicht, Blutzucker, Blutfette, EKG', w: 'Steifigkeit mit Fieber' }],
+  ['valproat', { k: 'Leberwerte, Blutbild, Spiegel', w: 'Benommenheit, Erbrechen, blaue Flecken' }], ['carbamazepin phenytoin', { k: 'Spiegel, Blutbild, Natrium, Leber', w: 'Hautausschlag, Doppelbilder' }], ['lamotrigin', { w: 'Hautausschlag → sofort zum Arzt', e: 'Langsam eindosieren; nach mehreren Tagen Pause nicht mit voller Dosis neu starten.' }],
+  ['levodopa', { e: '30 Minuten vor oder 60–90 Minuten nach eiweißreichem Essen. Nie abrupt absetzen.' }], ['dopaminerg', { w: 'Plötzliches Einschlafen, Halluzinationen, Spiel-/Kaufsucht' }],
+  ['chinolon', { e: 'Nicht mit Milch oder Mineralstoffen.', w: 'Sehnenschmerz, Kribbeln, Verwirrtheit → absetzen und zum Arzt' }], ['tetracyclin', { e: 'Mit viel Wasser im Sitzen, nicht mit Milch, starke Sonne meiden.' }], ['metronidazol', { e: 'Kein Alkohol bis 3 Tage danach.' }], ['penicillin cephalosporin makrolid clindamycin', { w: 'Hautausschlag, Atemnot, schwerer Durchfall' }], ['rifampicin', { e: 'Urin und Tränen färben sich orange (harmlos).', k: 'Leberwerte' }], ['nitrofurantoin', { e: 'Zum Essen; Urin kann braun werden.', w: 'Husten, Atemnot, Kribbeln' }],
+  ['ppi', { e: '30 Minuten vor dem Frühstück; Dauer regelmäßig überprüfen.', k: 'Magnesium, Vitamin B12 bei Langzeit' }], ['metoclopramid', { e: 'Höchstens 5 Tage.', w: 'Krämpfe im Gesicht oder an den Augen' }], ['domperidon', { e: 'Höchstens 1 Woche, vor dem Essen.', w: 'Herzstolpern, Ohnmacht' }],
+  ['kortison', { e: 'Morgens zum Frühstück; nach längerer Einnahme nie plötzlich absetzen.', k: 'Blutzucker, Blutdruck, Knochendichte', w: 'Fieber, schwarzer Stuhl' }], ['ics', { e: 'Nach dem Inhalieren Mund ausspülen.' }], ['bisphosphonat', { e: 'Nüchtern, im Stehen/Sitzen mit einem vollen Glas Leitungswasser, danach mind. 30 Minuten aufrecht bleiben (Ibandronsäure 60).', w: 'Schluckbeschwerden, Kiefer- oder Oberschenkelschmerz', k: 'Calcium, Vitamin D; Zahnarzt vor Beginn' }], ['denosumab', { e: 'Alle 6 Monate (Prolia) – Termin nie verschieben.', k: 'Calcium', w: 'Kribbeln, Krämpfe' }],
+  ['pille', { w: 'Beinschwellung, Atemnot, starkes Kopfweh', e: 'Bei Erbrechen/Durchfall zusätzlich verhüten.' }], ['allopurinol', { e: 'Nach dem Essen, viel trinken.', w: 'Hautausschlag → sofort absetzen', k: 'Harnsäure, Nierenwert' }], ['colchicin', { w: 'Durchfall, Erbrechen → stoppen', e: 'Nur nach Plan, nie nachdosieren. Keine Grapefruit.' }], ['calcineurin mtor', { e: 'Immer zur gleichen Zeit, keine Grapefruit, kein Johanniskraut.', k: 'Spiegel, Niere, Blutdruck, Kalium' }], ['thiopurin leflunomid', { k: 'Blutbild, Leberwerte', w: 'Fieber, blaue Flecken' }], ['hydroxychloroquin', { k: 'Augenarzt, EKG', w: 'Sehstörungen' }],
+  ['theophyllin', { k: 'Theophyllin-Spiegel', w: 'Herzrasen, Übelkeit, Zittern' }], ['pde5', { w: 'Brustschmerz → keine Nitrate nehmen, Notruf 112', e: 'Niemals mit Nitraten.' }], ['johanniskraut', { e: 'Beeinflusst sehr viele Arzneimittel; starke Sonne meiden.' }], ['desmopressin', { e: 'Abends wenig trinken.', k: 'Natrium' }], ['thiamazol', { w: 'Fieber, Halsschmerzen → sofort Blutbild', k: 'Schilddrüse, Blutbild' }],
+];
+
+// Prüflogik: nimmt einen Patienten entgegen und liefert alle Befunde zurück. Kein Bildschirm-Code.
+
+const norm = s => String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();
+const passt = (stoff, sel) => (Array.isArray(sel) ? sel : sel.split(' ')).some(t => t === '*' || stoff.tags.has(t));
+/** Liest deutsche Zahlen streng: 1,5 · 0.5 · 1.000 (= tausend) · ½ · 1/2 · 1 1/2. Alles andere ergibt null statt einer falschen Zahl. */
+function zahl(v) {
+  const s = String(v ?? '').trim().replace(/(\d)?\s*([½¼¾])/g, (_, d, b) => (d ? d + ' ' : '') + { '½': '1/2', '¼': '1/4', '¾': '3/4' }[b]);
+  const bruch = /^(?:(\d+)\s+)?(\d+)\s*\/\s*([1-9]\d*)$/.exec(s);
+  if (bruch) return (+bruch[1] || 0) + bruch[2] / bruch[3];
+  if (/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s)) return +s.replace(/\./g, '').replace(',', '.');
+  return /^\d+([.,]\d+)?$/.test(s) ? +s.replace(',', '.') : null;
+}
+// Plausible Bereiche; Werte außerhalb werden nicht verwendet, sondern gemeldet
+const BEREICH = { gewicht: [1, 350, 'Gewicht (kg)'], kreatinin: [0.1, 20, 'Kreatinin (mg/dl) – Werte über 20 sind meist µmol/l, dann durch 88,4 teilen'], egfr: [1, 200, 'eGFR'], kalium: [1.5, 10, 'Kalium (mmol/l)'], ssw: [1, 43, 'Schwangerschaftswoche'] };
+const unplausibel = (feld, v) => { if (!String(v ?? '').trim()) return false; const n = zahl(v), [von, bis] = BEREICH[feld]; return n == null || n < von || n > bis; };
+const labor = (p, feld) => (unplausibel(feld, p[feld]) ? null : zahl(p[feld]));
+const positiv = v => { const n = zahl(v); return n != null && n > 0 ? n : null; };
+
+function stoffeVon(med) {
+  if (med.typ === 'stoff') return WIRKSTOFFE[med.ref] ? [WIRKSTOFFE[med.ref]] : [];
+  if (med.typ === 'kombi') { const k = KOMBIS.find(x => x.name === med.ref); return k ? k.stoffe.map(id => WIRKSTOFFE[id]) : []; }
+  return [];
+}
+
+// Eingegebene Dosisfelder, die sich nicht als Zahl lesen lassen (z. B. „1-2“)
+const unlesbar = m => ['staerke', ...(m.rhythmus === 'taeglich' ? ['morgens', 'mittags', 'abends', 'nachts'] : m.rhythmus === 'bedarf' ? ['maxProTag'] : [])].map(k => m[k]).filter(v => String(v ?? '').trim() && zahl(v) == null);
+
+/** Tagesdosis in mg oder null, wenn sie sich nicht berechnen lässt. */
+function tagesdosis(med) {
+  if (med.typ !== 'stoff') return null;
+  const faktor = { mg: 1, g: 1000, 'µg': 0.001 }[med.einheit];
+  const staerke = positiv(med.staerke);
+  if (!faktor || !staerke || unlesbar(med).length) return null;
+  let anzahl = null;
+  if (med.rhythmus === 'taeglich') anzahl = ['morgens', 'mittags', 'abends', 'nachts'].reduce((s, z) => s + (positiv(med[z]) || 0), 0);
+  if (med.rhythmus === 'bedarf') anzahl = positiv(med.maxProTag);
+  return anzahl ? Math.round(staerke * faktor * anzahl * 1000) / 1000 : null;
+}
+
+function alterAm(geburt, heute = new Date()) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(geburt || '');
+  if (!m) return null;
+  let a = heute.getFullYear() - +m[1];
+  if (heute.getMonth() + 1 < +m[2] || (heute.getMonth() + 1 === +m[2] && heute.getDate() < +m[3])) a--;
+  return a >= 0 && a <= 125 ? a : null;
+}
+
+/** Werte des Patienten, inklusive berechneter Nierenwerte. */
+function fakten(p, heute) {
+  const f = { alter: alterAm(p.geburt, heute), sex: p.geschlecht || '', gewicht: labor(p, 'gewicht'), krea: labor(p, 'kreatinin'), kalium: labor(p, 'kalium'),
+    schwanger: p.schwanger || '', ssw: labor(p, 'ssw'), stillt: !!p.stillt, diag: new Set(p.diagnosen || []), allergien: new Set(p.allergien || []) };
+  f.egfr = labor(p, 'egfr'); f.egfrQuelle = f.egfr != null ? 'eingegeben' : '';
+  const mw = f.sex === 'w' || f.sex === 'm';
+  if (f.egfr == null && f.krea != null && mw && f.alter >= 18) { // CKD-EPI 2021
+    const w = f.sex === 'w', k = w ? 0.7 : 0.9, a = w ? -0.241 : -0.302;
+    f.egfr = Math.round(142 * Math.min(f.krea / k, 1) ** a * Math.max(f.krea / k, 1) ** -1.2 * 0.9938 ** f.alter * (w ? 1.012 : 1));
+    f.egfrQuelle = 'aus Kreatinin geschätzt';
+  }
+  f.crcl = f.krea != null && f.gewicht != null && mw && f.alter >= 18 // Cockcroft-Gault
+    ? Math.round((140 - f.alter) * f.gewicht / (72 * f.krea) * (f.sex === 'w' ? 0.85 : 1)) : null;
+  return f;
+}
+
+function pruefen(p, heute) {
+  const f = fakten(p, heute), meds = p.medikamente || [];
+  const befunde = [], luecken = [], matrix = {};
+  const liste = meds.map(med => ({ med, stoffe: stoffeVon(med), dosis: tagesdosis(med) }));
+  const bekannt = liste.filter(x => x.stoffe.length), ungeprueft = liste.filter(x => !x.stoffe.length).map(x => x.med);
+  // Alle Wirkstoffe mit Herkunft; derselbe Wirkstoff aus zwei Mitteln zählt einmal
+  const stoffe = new Map();
+  for (const x of bekannt) for (const s of x.stoffe) {
+    if (!stoffe.has(s.id)) stoffe.set(s.id, { stoff: s, medIds: [] });
+    stoffe.get(s.id).medIds.push(x.med.id);
+  }
+  const alle = [...stoffe.values()];
+  const mit = sel => alle.filter(x => passt(x.stoff, sel));
+  const hat = sel => mit(sel).length > 0;
+  const summe = {};
+  for (const x of bekannt) if (x.dosis != null) { const id = x.stoffe[0].id; summe[id] = (summe[id] || 0) + x.dosis; }
+  const m = { dosis: id => summe[id] ?? 0 };
+  const melde = (art, stufe, eintraege, titel, text, tun) =>
+    befunde.push({ art, stufe, stoffe: eintraege.map(e => e.stoff.name), medIds: [...new Set(eintraege.flatMap(e => e.medIds))], titel, text, tun });
+
+  // 1. Mittel gegeneinander
+  for (let i = 0; i < alle.length; i++) for (let j = i + 1; j < alle.length; j++) {
+    const a = alle[i], b = alle[j], proGruppe = new Map();
+    // Fester Bestandteil desselben Kombipräparats: bewusst kombiniert
+    if (a.medIds.length === 1 && b.medIds.length === 1 && a.medIds[0] === b.medIds[0]) continue;
+    PAARE.forEach((r, nr) => {
+      if (!((passt(a.stoff, r.a) && passt(b.stoff, r.b)) || (passt(b.stoff, r.a) && passt(a.stoff, r.b)))) return;
+      const stufe = r.anpassen ? r.anpassen(f, m) : r.stufe, schl = r.gruppe || 'nr' + nr, alt = proGruppe.get(schl);
+      if (!alt || stufe > alt.stufe) proGruppe.set(schl, { ...r, stufe });
+    });
+    for (const d of DOPPELT) if (passt(a.stoff, d.sel) && passt(b.stoff, d.sel) && !(proGruppe.get('doppelt')?.stufe >= d.stufe)) proGruppe.set('doppelt', d);
+    for (const r of proGruppe.values()) melde('paar', r.stufe, [a, b], r.titel, r.text, r.tun || 'Ärztlich klären, ob ein Mittel entfallen kann. Beim Wechsel von einem Mittel zum anderen das alte aus der Liste entfernen.');
+  }
+  // Derselbe Wirkstoff mehrfach
+  for (const x of alle) if (x.medIds.length > 1) melde('doppelt', 3, [x], 'Derselbe Wirkstoff ist mehrfach enthalten', 'Zwei eingetragene Mittel enthalten diesen Wirkstoff – Gefahr einer versehentlichen Überdosierung.', 'Prüfen, ob das gewollt ist (z. B. zwei Stärken). Sonst nur ein Mittel nehmen.');
+
+  // Übersichtstabelle: schwerste Stufe je Mittel-Paar
+  for (const b of befunde) for (const i of b.medIds) for (const j of b.medIds) if (i !== j) matrix[i + '|' + j] = Math.max(matrix[i + '|' + j] || 0, b.stufe);
+
+  // 2. Mehrere Mittel zusammen
+  const viele = (sel, titel, text, tun) => { const t = mit(sel); if (t.length >= 3) melde('mehrfach', 3, t, titel, text, tun); };
+  viele('qt qt2', 'Drei oder mehr Mittel mit Einfluss auf den Herzrhythmus', 'Das Risiko für gefährliche Rhythmusstörungen summiert sich.', 'EKG, Kalium und Magnesium kontrollieren; prüfen, was entfallen kann.');
+  viele('sedierend', 'Drei oder mehr dämpfende Mittel', 'Benommenheit, Stürze und flache Atmung werden deutlich wahrscheinlicher.', 'Ärztlich prüfen, welche Mittel entfallen können.');
+  viele('anticholinerg anticholinerg_leicht blase_ac', 'Drei oder mehr anticholinerge Mittel', 'Verwirrtheit, Verstopfung, Harnverhalt und Herzrasen möglich.', 'Ärztlich prüfen, welche Mittel entfallen können.');
+  viele('serotonerg serotonerg_schwach triptan', 'Drei oder mehr serotonerge Mittel', 'Das Risiko für ein Serotonin-Syndrom steigt.', 'Auf Zittern, Schwitzen, Fieber und Unruhe achten; ärztlich vereinfachen.');
+  if (hat('raas') && hat('diuretikum k_sparend') && hat('nsar coxib ass_hoch'))
+    melde('mehrfach', 3, mit('raas diuretikum k_sparend nsar coxib ass_hoch'), 'Dreifach-Belastung der Nieren', 'Blutdrucksenker + Entwässerung + Schmerzmittel können zusammen ein akutes Nierenversagen auslösen.', 'Entzündungshemmendes Schmerzmittel vermeiden. Besonders gefährlich bei Hitze, Durchfall oder Fieber.');
+
+  // 3. Mittel gegen Patientendaten
+  for (const x of alle) {
+    const s = x.stoff, je = new Map();
+    const merke = (schl, stufe, titel, text, tun) => { if (!(je.get(schl)?.stufe >= stufe)) je.set(schl, { stufe, titel, text, tun }); };
+    for (const [al, stufe, sel, text, tun] of ALLERGIE_REGELN) if (f.allergien.has(al) && passt(s, sel)) merke('al' + al, stufe, `Allergie: ${ALLERGIEN[al]}`, text, tun);
+    for (const [dg, stufe, sel, text, tun] of KRANKHEIT) if (f.diag.has(dg) && passt(s, sel)) merke('dg' + dg, stufe, DIAGNOSEN[dg], text, tun);
+    for (const [sel, art, stufen] of NIERE) if (passt(s, sel)) {
+      const wert = art === 'crcl' ? f.crcl ?? f.egfr : f.egfr ?? f.crcl;
+      if (wert == null) continue;
+      const t = stufen.find(([grenze]) => wert < grenze);
+      if (t) merke('niere', t[1], `Nierenwert ${wert}`, t[2], 'Dosis bzw. Mittel ärztlich anpassen lassen.');
+    }
+    if (f.alter != null) for (const [wenn, stufe, sel, text, tun] of ALTER) if (wenn(f.alter) && passt(s, sel)) merke('alter', stufe, `Alter ${f.alter} Jahre`, text, tun);
+    if (f.schwanger === 'ja') {
+      const t = SCHWANGER.filter(r => passt(s, r[1])).map(r => [typeof r[0] === 'function' ? r[0](f.ssw) : r[0], r[2]]).sort((a, b) => b[0] - a[0])[0];
+      if (t) merke('ss', t[0], 'Schwangerschaft', t[1], t[0] >= 3 ? 'Sofort ärztlich klären – nicht eigenmächtig absetzen. Fachinformation: embryotox.de' : 'Ärztlich begleiten lassen.');
+      else merke('ss', 2, 'Schwangerschaft: hier nicht bewertet', 'Für dieses Mittel ist in der App keine Schwangerschafts-Bewertung hinterlegt.', 'Auf embryotox.de oder in der Praxis/Apotheke nachfragen.');
+    }
+    if (f.stillt) {
+      const t = STILLZEIT.filter(r => passt(s, r[1])).sort((a, b) => b[0] - a[0])[0];
+      if (t) merke('st', t[0], 'Stillzeit', t[2], t[0] >= 3 ? 'Vor der Einnahme ärztlich klären (embryotox.de).' : 'Bei Unsicherheit nachfragen.');
+      else merke('st', 2, 'Stillzeit: hier nicht bewertet', 'Für dieses Mittel ist in der App keine Stillzeit-Bewertung hinterlegt.', 'Auf embryotox.de oder in der Praxis/Apotheke nachfragen.');
+    }
+    if (f.sex === 'w' && f.alter >= 12 && f.alter <= 50 && f.schwanger !== 'ja' && passt(s, 'valproat retinoid methotrexat leflunomid mycophenolat topiramat vka raas statin ari5 fluoropyrimidin'))
+      merke('geb', passt(s, 'valproat retinoid methotrexat leflunomid mycophenolat topiramat') ? 3 : 2, 'Gebärfähiges Alter', 'Das Mittel kann ein ungeborenes Kind schädigen.', 'Schwangerschaft vorher ausschließen und sicher verhüten; bei Kinderwunsch vorher ärztlich umstellen.');
+    if (f.kalium != null) {
+      if (f.kalium > 5 && passt(s, 'raas k_sparend kalium trimethoprim_tag')) merke('kal', f.kalium > 5.5 ? 4 : 3, `Kalium ${String(f.kalium).replace('.', ',')} – zu hoch`, 'Das Mittel kann das Kalium weiter erhöhen – Herzrhythmusstörungen.', 'Umgehend ärztlich klären.');
+      if (f.kalium < 3.5 && passt(s, 'k_verlust digitalis qt qt2 kortison')) merke('kal', 3, `Kalium ${String(f.kalium).replace('.', ',')} – zu niedrig`, 'Kaliummangel macht Herzrhythmusstörungen mit diesem Mittel wahrscheinlicher.', 'Kalium ärztlich ausgleichen lassen, EKG prüfen.');
+    }
+    if (s.id === 'apixaban' && [f.alter >= 80, f.gewicht != null && f.gewicht <= 60, f.krea >= 1.5].filter(Boolean).length >= 2)
+      merke('apx', 3, 'Apixaban: reduzierte Dosis prüfen', 'Mindestens zwei Kriterien treffen zu (ab 80 Jahre, höchstens 60 kg, Kreatinin ab 1,5).', 'Bei Vorhofflimmern 2 × 2,5 mg pro Tag.');
+    if (s.id === 'edoxaban' && f.gewicht != null && f.gewicht <= 60) merke('gew', 3, 'Gewicht höchstens 60 kg', 'Edoxaban wird dann niedriger dosiert.', '30 mg statt 60 mg pro Tag.');
+    if (s.id === 'prasugrel' && f.gewicht != null && f.gewicht < 60) merke('gew', 3, 'Gewicht unter 60 kg', 'Mehr Blutungen.', '5 mg statt 10 mg pro Tag.');
+    if (s.id === 'pille' && f.diag.has('raucher') && f.alter >= 35) merke('rauch', 4, 'Rauchen ab 35 Jahren', 'Hohes Risiko für Thrombose, Herzinfarkt und Schlaganfall.', 'Andere Verhütung wählen.');
+    for (const e of je.values()) melde('patient', e.stufe, [x], e.titel, e.text, e.tun);
+  }
+
+  // Freitext-Allergien
+  for (const teil of String(p.allergienText || '').split(/[,;\n]/).map(t => t.trim()).filter(Boolean)) {
+    const t = norm(teil);
+    if (t.length < 3) continue;
+    const trifft = s => [s.name, s.id, ...s.marken].some(n => { const k = norm(n); return k.includes(t) || (k.length > 3 && (' ' + t + ' ').includes(' ' + k + ' ')); });
+    for (const x of alle) if (trifft(x.stoff) || meds.some(md => x.medIds.includes(md.id) && norm(md.name).includes(t))) melde('patient', 4, [x], `Allergie: ${teil}`, 'Diese Allergie wurde für den Patienten eingetragen.', 'Nicht anwenden, ärztlich klären.');
+    if (!Object.values(WIRKSTOFFE).some(trifft)) luecken.push(`Die Allergie „${teil}“ kennt die App nicht – bitte selbst prüfen (lassen).`);
+  }
+
+  // 4. Dosis
+  const keineDosis = [];
+  for (const [id, x] of stoffe) {
+    const d = summe[id], name = x.stoff.name;
+    const max = (f.alter >= 65 && HOECHST_65[id]) || HOECHST[id];
+    if (d == null || !max || x.medIds.some(i => liste.find(l => l.med.id === i).dosis == null)) keineDosis.push(name);
+    if (d != null && max && d > max && !(f.alter != null && f.alter < 18)) melde('dosis', d > max * 1.5 ? 4 : 3, [x], 'Tagesdosis höher als üblich', `Eingetragen: ${zeigeZahl(d)} mg pro Tag. Übliche Höchstdosis${f.alter >= 65 && HOECHST_65[id] ? ' ab 65 Jahren' : ''}: ${zeigeZahl(max)} mg.`, 'Eingabe prüfen und Dosis ärztlich bestätigen lassen.');
+    if (id === 'paracetamol' && d && f.gewicht && f.gewicht < 60 && d > f.gewicht * 60) melde('dosis', 3, [x], 'Dosis zu hoch für das Gewicht', `Höchstens etwa ${zeigeZahl(Math.round(f.gewicht * 60))} mg pro Tag bei ${zeigeZahl(f.gewicht)} kg.`, 'Dosis senken.');
+    if (id === 'ibuprofen' && d && f.alter != null && f.alter < 18 && f.gewicht && d > f.gewicht * 30) melde('dosis', 3, [x], 'Dosis zu hoch für das Gewicht', `Höchstens etwa ${zeigeZahl(Math.round(f.gewicht * 30))} mg pro Tag bei ${zeigeZahl(f.gewicht)} kg.`, 'Dosis senken.');
+    if (id === 'metformin' && d && f.egfr != null && f.egfr >= 30 && d > (f.egfr < 45 ? 1000 : f.egfr < 60 ? 2000 : Infinity)) melde('dosis', 4, [x], 'Metformin-Dosis zu hoch für den Nierenwert', `Eingetragen: ${zeigeZahl(d)} mg. Bei eGFR ${f.egfr} höchstens ${f.egfr < 45 ? '1000' : '2000'} mg pro Tag.`, 'Dosis ärztlich senken lassen.');
+  }
+  for (const x of bekannt) if (x.stoffe[0].id === 'methotrexat' && x.med.rhythmus === 'taeglich')
+    melde('dosis', 4, [{ stoff: x.stoffe[0], medIds: [x.med.id] }], 'Methotrexat ist TÄGLICH eingetragen', 'Bei Rheuma und Schuppenflechte wird MTX nur EINMAL PRO WOCHE genommen. Tägliche Einnahme hat zu Todesfällen geführt.', 'Eingabe sofort prüfen. Falls wirklich täglich genommen: sofort ärztliche Hilfe / Giftnotruf.');
+
+  // 5. Was vielleicht fehlt
+  if (!hat('ppi') && (hat('nsar ass_hoch') || hat('ass_low tah')) && (f.alter >= 65 || f.diag.has('ulkus') || hat('antikoag kortison ssri snri') || mit('nsar ass_hoch ass_low tah').length > 1))
+    melde('mehrfach', 2, mit('nsar ass_hoch ass_low tah'), 'Kein Magenschutz eingetragen', 'Bei diesem Patienten ist das Risiko für Magenblutungen erhöht.', 'Ärztlich klären, ob ein Magenschutz sinnvoll ist.');
+  if (!hat('laxans') && bekannt.some(x => x.med.rhythmus === 'taeglich' && passt(x.stoffe[0], 'opioid'))) melde('mehrfach', 1, mit('opioid'), 'Kein Abführmittel eingetragen', 'Regelmäßige Opioide verursachen fast immer Verstopfung.', 'Vorbeugendes Abführmittel (z. B. Macrogol) ansprechen.');
+  if (hat('methotrexat') && !hat('folsaeure')) melde('mehrfach', 1, mit('methotrexat'), 'Keine Folsäure eingetragen', 'Zu MTX bei Rheuma gehört meist Folsäure (am Folgetag).', 'Ärztlich nachfragen.');
+  if (meds.length >= 5) melde('mehrfach', 1, [], `${meds.length} Mittel gleichzeitig`, 'Ab 5 Mitteln steigt das Risiko für Neben- und Wechselwirkungen deutlich.', 'Medikationsanalyse in der Apotheke nutzen (für gesetzlich Versicherte ab 5 verordneten Mitteln einmal jährlich kostenlos).');
+
+  // 6. Fehlende Angaben
+  for (const [feld, [, , name]] of Object.entries(BEREICH)) if (unplausibel(feld, p[feld])) luecken.push(`Eingabe „${p[feld]}“ ist unplausibel und wurde nicht verwendet: ${name}.`);
+  for (const { med } of liste) if (unlesbar(med).length) luecken.push(`${med.name}: Eingabe „${unlesbar(med).join('“, „')}“ ist keine Zahl – die Dosis wurde nicht geprüft.`);
+  const namen = l => l.map(x => x.stoff?.name ?? x).join(', ');
+  if (alle.length) {
+    if (f.alter == null) luecken.push('Geburtsdatum fehlt oder ist ungültig – Altersregeln wurden nicht geprüft.');
+    if (f.alter != null && f.alter < 18) luecken.push('Kinder und Jugendliche: Dosierungen nach Alter/Gewicht prüft die App nur bei Paracetamol und Ibuprofen.');
+    const niere = f.egfr == null && f.crcl == null ? alle.filter(x => NIERE.some(r => passt(x.stoff, r[0]))) : [];
+    if (niere.length) luecken.push(`Nierenwert (eGFR) fehlt – wichtig für: ${namen(niere)}.`);
+    const doak = f.crcl == null && f.egfr != null ? mit('doak enoxaparin') : [];
+    if (doak.length) luecken.push(`Für ${namen(doak)} bitte Kreatinin und Gewicht eintragen: Hier zählt die Kreatinin-Clearance, ersatzweise wurde die eGFR verwendet.`);
+    if (f.kalium == null && hat('raas k_sparend kalium digitalis diuretikum')) luecken.push('Kaliumwert fehlt – bei Blutdruck-, Entwässerungs- und Herzmitteln wichtig.');
+    if (f.sex !== 'm' && (f.alter == null || (f.alter >= 12 && f.alter <= 50)) && !f.schwanger) luecken.push('Schwangerschaft ist nicht angegeben und wurde nicht geprüft.');
+    if (!f.allergien.size && !String(p.allergienText || '').trim() && !p.keineAllergien) luecken.push('Allergien sind nicht angegeben.');
+    if (String(p.diagnosenText || '').trim()) luecken.push(`Weitere Erkrankungen („${p.diagnosenText.trim()}“) werden nicht automatisch geprüft.`);
+    if (keineDosis.length) luecken.push(`Keine Prüfung der Höchstdosis bei: ${keineDosis.join(', ')} (Dosis nicht eingetragen oder kein Grenzwert hinterlegt).`);
+  }
+
+  const rang = { paar: 0, doppelt: 1, dosis: 2, mehrfach: 3, patient: 4 };
+  befunde.sort((a, b) => b.stufe - a.stufe || rang[a.art] - rang[b.art]);
+  const hinweise = liste.map(({ med, stoffe: st }) => {
+    const h = { e: [], k: [], w: [] };
+    for (const s of st) for (const [sel, t] of HINWEISE) if (passt(s, sel)) for (const a of ['e', 'k', 'w']) if (t[a] && !h[a].includes(t[a])) h[a].push(t[a]);
+    return { med, ...h, bekannt: st.length > 0 };
+  });
+  return { fakten: f, befunde, matrix, ungeprueft, luecken, hinweise, hoechste: befunde[0]?.stufe || 0 };
+}
+function zeigeZahl(n) { return Number(n).toLocaleString('de-DE', { maximumFractionDigits: 3 }); }
+
+/** Suche nach Wirkstoff, Marke oder Kombipräparat. */
+function sucheMittel(text, max = 8) {
+  const t = norm(text); if (t.length < 2) return [];
+  const treffer = [];
+  const punkte = n => { const k = norm(n); return k === t ? 0 : k.startsWith(t) ? 1 : k.split(' ').some(w => w.startsWith(t)) ? 2 : t.length > 3 && k.includes(t) ? 4 : 9; };
+  for (const s of Object.values(WIRKSTOFFE)) {
+    const marke = s.marken.map(x => [punkte(x), x]).sort((a, b) => a[0] - b[0])[0], p = punkte(s.name);
+    const best = Math.min(p, marke ? marke[0] + 0.5 : 9);
+    if (best < 9) treffer.push({ p: best, typ: 'stoff', ref: s.id, name: p <= best ? s.name : marke[1], zusatz: p <= best ? s.marken.slice(0, 3).join(', ') : s.name });
+  }
+  for (const k of KOMBIS) { const p = punkte(k.name) + 0.2; if (p < 9) treffer.push({ p, typ: 'kombi', ref: k.name, name: k.name, zusatz: 'enthält ' + k.stoffe.map(i => WIRKSTOFFE[i].name).join(' + ') }); }
+  return treffer.sort((a, b) => a.p - b.p || a.name.localeCompare(b.name, 'de')).slice(0, max);
+}
+
+// Oberfläche und verschlüsselte Speicherung
+(() => {
+const SCHLUESSEL = 'medi-check.daten.v1', RUNDEN = 600000, SPERRZEIT = 10 * 60 * 1000;
+const $ = s => document.querySelector(s);
+// Texte landen immer als reiner Text auf der Seite, nie als HTML
+function h(tag, attr, ...kinder) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attr || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value' || k === 'checked' || k === 'disabled' || k === 'hidden' || k === 'open') e[k] = v;
+    else e.setAttribute(k === 'klasse' ? 'class' : k, v === true ? '' : v);
+  }
+  e.append(...kinder.flat(9).filter(k => k != null && k !== false)); return e;
+}
+const PFADE = { 4: 'M8 2h8l6 6v8l-6 6H8l-6-6V8zM9 9l6 6M15 9l-6 6', 3: 'M12 3 2 21h20zM12 10v5M12 18v.01', 2: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M12 7v6M12 16.5v.01', 1: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M12 11v6M12 7.5v.01',
+  0: 'M5 3h14v18H5zM8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 10H16M14.5 16H16', x: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17v.01', logo: 'M8.5 3.5h7M10 3.5v4L6.5 11v9.5h11V11L14 7.5v-4M12 12.5v5M9.5 15h5' };
+function sym(n) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'sym'); s.setAttribute('aria-hidden', 'true'); for (const [k, v] of Object.entries({ d: PFADE[n], fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) p.setAttribute(k, v); s.append(p); return s; }
+
+/* ---------- Verschlüsselung (AES-256, Schlüssel aus dem Passwort) ---------- */
+const b64 = u => { let s = ''; for (const b of new Uint8Array(u)) s += String.fromCharCode(b); return btoa(s); };
+const vonB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function schluessel(passwort, salz, runden) {
+  const roh = await crypto.subtle.importKey('raw', new TextEncoder().encode(passwort.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: salz, iterations: runden }, roh, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+function pruefePaket(p) { if (!p || p.app !== 'medi-check' || p.v !== 1 || !p.salz || !p.iv || !p.daten || !(p.runden >= 100000 && p.runden <= 5000000)) throw new Error('format'); return p; }
+async function oeffne(paket, passwort) {
+  pruefePaket(paket);
+  const key = await schluessel(passwort, vonB64(paket.salz), paket.runden);
+  const klar = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: vonB64(paket.iv) }, key, vonB64(paket.daten));
+  return { key, daten: JSON.parse(new TextDecoder().decode(klar)) };
+}
+let S = null; // entsperrter Zustand: { key, salz, runden, daten:{patienten}, aktiv, reiter }
+let laeuft = null, nochmal = false;
+function speichern() {
+  if (!S) return Promise.resolve();
+  if (laeuft) { nochmal = true; return laeuft; }
+  laeuft = (async () => {
+    do {
+      nochmal = false; const z = S; if (!z) break;
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const daten = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, z.key, new TextEncoder().encode(JSON.stringify(z.daten)));
+      if (S !== z) break; // inzwischen gesperrt oder in anderem Fenster geändert
+      localStorage.setItem(SCHLUESSEL, JSON.stringify({ app: 'medi-check', v: 1, runden: z.runden, salz: b64(z.salz), iv: b64(iv), daten: b64(daten) }));
+      $('#speicherfehler').hidden = true;
+    } while (nochmal);
+  })().catch(() => { $('#speicherfehler').hidden = false; }).finally(() => { laeuft = null; });
+  return laeuft;
+}
+const gespeichert = () => { try { return JSON.parse(localStorage.getItem(SCHLUESSEL)); } catch { return null; } };
+
+/* ---------- Sperrbildschirm ---------- */
+function zeigeSperre(meldung) {
+  $('#app').hidden = true; $('#druck').replaceChildren(); document.querySelectorAll('dialog').forEach(d => { d.close(); d.remove(); });
+  const neu = !localStorage.getItem(SCHLUESSEL), pw = h('input', { type: 'password', id: 'pw', autocomplete: 'off', required: true }), pw2 = h('input', { type: 'password', id: 'pw2', autocomplete: 'off', required: true });
+  const fehler = h('p', { klasse: 'fehler', role: 'alert' }, meldung || ''), knopf = h('button', { klasse: 'haupt', type: 'submit' }, neu ? 'Passwort festlegen und starten' : 'Entsperren');
+  const form = h('form', { onsubmit: async ev => {
+    ev.preventDefault(); fehler.textContent = '';
+    if (neu && pw.value.length < 10) { fehler.textContent = 'Bitte mindestens 10 Zeichen verwenden.'; return; }
+    if (neu && pw.value !== pw2.value) { fehler.textContent = 'Die beiden Passwörter sind nicht gleich.'; return; }
+    knopf.disabled = true; knopf.textContent = 'Einen Moment …';
+    try {
+      if (neu) { const salz = crypto.getRandomValues(new Uint8Array(16)); S = { key: await schluessel(pw.value, salz, RUNDEN), salz, runden: RUNDEN, daten: { patienten: [] } }; await speichern(); }
+      else { const p = gespeichert(), o = await oeffne(p, pw.value); S = { key: o.key, salz: vonB64(p.salz), runden: p.runden, daten: o.daten }; }
+      S.reiter = 'pruefung'; S.aktiv = S.daten.patienten[0]?.id || null; aktivitaet(); $('#sperre').hidden = true; $('#app').hidden = false; zeichne();
+    } catch (e) { fehler.textContent = e.message === 'format' ? 'Die gespeicherten Daten sind beschädigt. Bitte eine Sicherung einlesen.' : 'Das Passwort stimmt nicht.'; knopf.disabled = false; knopf.textContent = 'Entsperren'; pw.select(); }
+  } },
+    h('div', { klasse: 'logo' }, sym('logo'), 'Medi-Check'),
+    h('p', {}, neu ? 'Willkommen! Lege zuerst ein Passwort fest. Damit werden alle Patientendaten auf diesem Gerät verschlüsselt.' : 'Bitte Passwort eingeben.'),
+    h('label', {}, 'Passwort', pw), neu && h('label', {}, 'Passwort wiederholen', pw2),
+    neu && h('p', { klasse: 'hilfe' }, 'Mindestens 10 Zeichen. Wichtig: Ein vergessenes Passwort kann niemand zurücksetzen – die Daten sind dann verloren.'),
+    fehler, knopf, h('button', { type: 'button', klasse: 'schlicht', onclick: einlesen }, 'Sicherung einlesen'));
+  $('#sperre').replaceChildren(form); $('#sperre').hidden = false; pw.focus();
+}
+async function sperren(meldung) { if (!S) return; await speichern(); S = null; zeigeSperre(meldung); }
+const RUHE = 'Automatisch gesperrt nach 10 Minuten ohne Eingabe.';
+let uhr, letzte = 0; function aktivitaet() { letzte = Date.now(); clearTimeout(uhr); uhr = setTimeout(() => sperren(RUHE), SPERRZEIT); }
+// Im Hintergrund Inhalt verdecken (Vorschaubild beim App-Wechsel); Handys halten dort auch die Uhr an, deshalb beim Zurückkehren nachrechnen
+document.addEventListener('visibilitychange', async () => {
+  if (!document.hidden && S && Date.now() - letzte > SPERRZEIT) await sperren(RUHE);
+  document.body.classList.toggle('verdeckt', document.hidden);
+});
+for (const e of ['pointerdown', 'keydown', 'wheel']) addEventListener(e, () => S && aktivitaet(), { passive: true });
+addEventListener('storage', e => { if (S && (e.key === SCHLUESSEL || e.key === null)) { S = null; zeigeSperre('Die Daten wurden in einem anderen Fenster geändert. Bitte neu entsperren und nur ein Fenster verwenden.'); } });
+
+/* ---------- Dialoge, Sicherung ---------- */
+function dialog(titel, inhalt, knoepfe) {
+  return new Promise(fertig => {
+    let antwort = null;
+    const d = h('dialog', { 'aria-label': titel, onclose: () => { d.remove(); fertig(antwort); } }, h('div', { klasse: 'stapel' }, h('h2', {}, titel), inhalt,
+      h('div', { klasse: 'reihe' }, knoepfe.map(([text, wert, klasse]) => h('button', { type: 'button', klasse, onclick: () => { antwort = wert; d.close(); } }, text)))));
+    document.body.append(d); d.showModal();
+  });
+}
+async function sichern() {
+  await speichern();
+  const d = new Date(), name = `Medi-Check-Sicherung-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
+  const datei = new File([localStorage.getItem(SCHLUESSEL)], name, { type: 'application/json' });
+  // Als App auf dem iPhone sind Downloads unzuverlässig: dort das Teilen-Menü öffnen („In Dateien sichern“)
+  if (navigator.standalone && navigator.canShare?.({ files: [datei] })) { try { await navigator.share({ files: [datei] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const url = URL.createObjectURL(datei), a = h('a', { href: url, download: name });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+function einlesen() {
+  $('#dateiwahl')?.remove();
+  const wahl = h('input', { type: 'file', id: 'dateiwahl', hidden: true, onchange: async () => {
+    const datei = wahl.files[0]; if (!datei) return;
+    let paket; try { paket = pruefePaket(JSON.parse(await datei.text())); } catch { await dialog('Das ist keine Medi-Check-Sicherung', h('p', {}, 'Bitte eine Datei wählen, die mit „Sicherung speichern“ erstellt wurde.'), [['Schließen', 1, 'haupt']]); return; }
+    const pw = h('input', { type: 'password', autocomplete: 'off' });
+    if (!await dialog('Sicherung einlesen', h('label', {}, 'Passwort dieser Sicherung', pw), [['Weiter', 1, 'haupt'], ['Abbrechen', null]])) return;
+    let o; try { o = await oeffne(paket, pw.value); } catch { await dialog('Passwort stimmt nicht', h('p', {}, 'Es wurde nichts verändert.'), [['Schließen', 1, 'haupt']]); return; }
+    if (localStorage.getItem(SCHLUESSEL) && !await dialog('Vorhandene Daten ersetzen?', h('p', {}, `Die Sicherung enthält ${o.daten.patienten.length} Patient(en). Alle jetzt auf diesem Gerät gespeicherten Patienten werden dadurch ersetzt.`), [['Ja, ersetzen', 1, 'gefahr'], ['Abbrechen', null, 'haupt']])) return;
+    if (laeuft) await laeuft; S = null; localStorage.setItem(SCHLUESSEL, JSON.stringify(paket)); zeigeSperre('Sicherung eingelesen. Bitte mit dem Passwort der Sicherung entsperren.');
+  } }); document.body.append(wahl); wahl.click(); // muss auf der Seite liegen, sonst reagieren iPhones nicht zuverlässig
+}
+const ueber = () => dialog('Was die App kann – und was nicht', h('div', { klasse: 'stapel' },
+  h('p', {}, `Die App kennt ${Object.keys(WIRKSTOFFE).length} Wirkstoffe und prüft sie mit ${PAARE.length + DOPPELT.length} Regeln für Kombinationen sowie weiteren Regeln zu Niere, Alter, Schwangerschaft, Allergien, Krankheiten und Dosis.`),
+  h('ul', {}, h('li', {}, h('b', {}, 'Kein Treffer heißt nicht „sicher“. '), 'Die Datenbank ist eine Auswahl wichtiger Wechselwirkungen, keine vollständige Fachdatenbank.'), h('li', {}, 'Die Regeln wurden mit KI erstellt (Stand 30.12.2026). Einzelne besonders gefährliche Punkte wurden mit Quellen abgeglichen (u. a. AkdÄ, EMA, Fachinformationen). Eine Prüfung durch Fachpersonal hat nicht stattgefunden.'), h('li', {}, 'Neue Warnungen kommen nur dazu, wenn die App selbst aktualisiert wird.'), h('li', {}, 'Medikamente nie eigenmächtig absetzen oder ändern.')),
+  h('p', {}, h('b', {}, 'Zum Gegenprüfen: '), 'Apotheke, Hausarztpraxis, Fachinformation des Präparats, embryotox.de (Schwangerschaft/Stillzeit).'),
+  h('p', {}, h('b', {}, 'Notfall: 112'), ' · Ärztlicher Bereitschaftsdienst: 116 117')), [['Verstanden', 1, 'haupt']]);
+
+/* ---------- Patienten ---------- */
+const neueId = () => crypto.randomUUID(), aktiv = () => S.daten.patienten.find(p => p.id === S.aktiv);
+const leererPatient = (o = {}) => ({ id: neueId(), name: '', geburt: '', geschlecht: '', gewicht: '', kreatinin: '', egfr: '', kalium: '', schwanger: '', ssw: '', stillt: false, diagnosen: [], diagnosenText: '', allergien: [], allergienText: '', keineAllergien: false, notiz: '', medikamente: [], ...o });
+const leeresMittel = o => ({ id: neueId(), staerke: '', einheit: 'mg', rhythmus: 'taeglich', morgens: '', mittags: '', abends: '', nachts: '', maxProTag: '', notiz: '', ...o });
+function beispiel() {
+  const m = (ref, staerke, mo, mi, ab, name) => leeresMittel({ typ: 'stoff', ref, name: name || WIRKSTOFFE[ref].name, staerke, morgens: mo, mittags: mi, abends: ab });
+  const p = leererPatient({ name: 'Beispiel: Erika Muster', geburt: '1946-06-01', geschlecht: 'w', gewicht: '62', kreatinin: '1,4', kalium: '5,2', diagnosen: ['herzschwaeche', 'hypertonie', 'diabetes'], allergien: ['penicillin'], medikamente: [m('phenprocoumon', '3', '', '', 1, 'Marcumar'), m('ramipril', '5', 1, '', 1), m('spironolacton', '25', 1, '', ''), m('amlodipin', '10', 1, '', ''), m('simvastatin', '40', '', '', 1), m('metformin', '1000', 1, '', 1), m('ibuprofen', '600', 1, 1, 1), leeresMittel({ typ: 'frei', ref: '', name: 'Kräutermischung vom Markt' })] });
+  S.daten.patienten.push(p); S.aktiv = p.id; S.reiter = 'pruefung'; speichern(); zeichne();
+}
+function neuerPatient() { const p = leererPatient(); S.daten.patienten.push(p); S.aktiv = p.id; S.reiter = 'daten'; speichern(); zeichne(); $('#f-name')?.focus(); }
+async function loeschen(p) {
+  if (!await dialog('Patient endgültig löschen?', h('p', {}, `„${p.name || 'Ohne Namen'}“ mit ${p.medikamente.length} Mittel(n) wird gelöscht. Das lässt sich nicht rückgängig machen.`), [['Endgültig löschen', 1, 'gefahr'], ['Abbrechen', null, 'haupt']])) return;
+  S.daten.patienten = S.daten.patienten.filter(x => x !== p); S.aktiv = S.daten.patienten[0]?.id || null; speichern(); zeichne();
+}
+function zeichneListe() {
+  const t = norm($('#patsuche').value), l = S.daten.patienten.filter(p => norm(p.name).includes(t)).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  $('#patliste').replaceChildren(...l.map(p => { const a = alterAm(p.geburt); return h('li', {}, h('button', { type: 'button', 'aria-current': String(p.id === S.aktiv), onclick: () => { S.aktiv = p.id; S.reiter = 'pruefung'; zeichne(); } }, p.name || 'Ohne Namen', h('small', {}, `${a != null ? a + ' Jahre · ' : ''}${p.medikamente.length} Mittel`))); }));
+  $('#patsuche').hidden = S.daten.patienten.length < 6;
+}
+function zeichne() {
+  zeichneListe(); const p = aktiv(), ziel = $('#inhalt');
+  if (!p) { ziel.replaceChildren(h('div', { klasse: 'karte leerbild' }, h('h1', {}, 'Noch kein Patient angelegt'), h('p', {}, 'Lege einen Patienten an oder schau dir erst das Beispiel an.'), h('div', { klasse: 'reihe' }, h('button', { klasse: 'haupt', type: 'button', onclick: neuerPatient }, 'Neuer Patient'), h('button', { type: 'button', onclick: beispiel }, 'Beispiel ansehen')))); return; }
+  const reiter = [['pruefung', 'Medikamente und Prüfung'], ['daten', 'Patientendaten'], ['hinweise', 'Einnahme und Kontrollen']];
+  ziel.replaceChildren(h('div', { klasse: 'kopfzeile' }, h('h1', { id: 'titel' }), h('button', { type: 'button', onclick: () => drucken(p) }, 'Drucken'), h('button', { type: 'button', klasse: 'gefahr', onclick: () => loeschen(p) }, 'Patient löschen')), h('p', { klasse: 'werte', id: 'werte' }),
+    h('div', { klasse: 'reiter', role: 'tablist' }, reiter.map(([id, text]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(S.reiter === id), onclick: () => { S.reiter = id; zeichne(); } }, text))), h('div', { id: 'blatt' }));
+  zeichneTitel(p); ({ pruefung: blattPruefung, daten: blattDaten, hinweise: blattHinweise })[S.reiter](p, $('#blatt'));
+}
+function zeichneTitel(p) {
+  const f = fakten(p); $('#titel').textContent = p.name || 'Neuer Patient';
+  $('#werte').textContent = [f.alter != null && `${f.alter} Jahre`, { w: 'weiblich', m: 'männlich', d: 'divers' }[f.sex], f.gewicht && `${zeigeZahl(f.gewicht)} kg`, f.egfr != null && `eGFR ${zeigeZahl(f.egfr)}${f.egfrQuelle.startsWith('aus') ? ' (geschätzt)' : ''}`, f.crcl != null && `Kreatinin-Clearance ${f.crcl} ml/min`, f.schwanger === 'ja' && 'schwanger', f.stillt && 'stillt'].filter(Boolean).join(' · ') || 'Noch keine Angaben – bitte unter „Patientendaten“ ergänzen.';
+}
+
+/* ---------- Blatt: Patientendaten ---------- */
+function blattDaten(p, ziel) {
+  const setze = (feld, wert) => { p[feld] = wert; speichern(); zeichneTitel(p); zeichneListe(); };
+  const feld = (name, text, attr = {}, hilfe) => h('label', {}, text, h('input', { id: 'f-' + name, autocomplete: 'off', value: p[name], 'aria-invalid': BEREICH[name] && String(unplausibel(name, p[name])), oninput: e => { setze(name, e.target.value); if (BEREICH[name]) e.target.setAttribute('aria-invalid', String(unplausibel(name, p[name]))); }, ...attr }), BEREICH[name] && h('span', { klasse: 'fehler wenn-falsch' }, 'Bitte prüfen – dieser Wert wird so nicht verwendet.'), hilfe && h('span', { klasse: 'hilfe' }, hilfe));
+  const wahl = (name, text, opt, danach) => h('label', {}, text, h('select', { value: p[name], onchange: e => { setze(name, e.target.value); danach?.(); } }, opt.map(([v, t]) => { const o = h('option', { value: v }, t); o.selected = v === p[name]; return o; })));
+  const haken = (name, obj) => h('div', { klasse: 'haken' }, Object.entries(obj).map(([id, t]) => h('label', {}, h('input', { type: 'checkbox', checked: p[name].includes(id), onchange: e => setze(name, e.target.checked ? [...p[name], id] : p[name].filter(x => x !== id)) }), t)));
+  const text = (name, titel, hilfe) => h('label', {}, titel, h('textarea', { rows: 2, value: p[name], oninput: e => setze(name, e.target.value) }), hilfe && h('span', { klasse: 'hilfe' }, hilfe));
+  const zahlAttr = { inputmode: 'decimal' };
+  ziel.replaceChildren(h('div', { klasse: 'stapel' },
+    h('fieldset', { klasse: 'karte stapel' }, h('legend', {}, 'Person'), h('div', { klasse: 'felder breit' }, feld('name', 'Name oder Kürzel', {}, 'Ein Kürzel reicht und schützt die Privatsphäre.'), feld('geburt', 'Geburtsdatum', { type: 'date', min: '1900-01-01' }), wahl('geschlecht', 'Geschlecht', [['', 'Bitte wählen'], ['w', 'weiblich'], ['m', 'männlich'], ['d', 'divers']], () => blattDaten(p, ziel)), feld('gewicht', 'Gewicht in kg', zahlAttr)),
+      p.geschlecht !== 'm' && h('div', { klasse: 'felder breit' }, wahl('schwanger', 'Schwanger?', [['', 'Nicht angegeben'], ['nein', 'Nein'], ['ja', 'Ja']], () => blattDaten(p, ziel)), p.schwanger === 'ja' && feld('ssw', 'Schwangerschaftswoche', zahlAttr), h('label', {}, 'Stillzeit', h('span', { klasse: 'reihe hilfe' }, h('input', { type: 'checkbox', checked: p.stillt, onchange: e => setze('stillt', e.target.checked) }), 'stillt zurzeit')))),
+    h('fieldset', { klasse: 'karte stapel' }, h('legend', {}, 'Laborwerte'), h('div', { klasse: 'felder breit' }, feld('kreatinin', 'Kreatinin (mg/dl)', zahlAttr, 'z. B. 1,1. Bei Angabe in µmol/l bitte durch 88,4 teilen.'), feld('egfr', 'eGFR (Nierenwert)', zahlAttr, 'Vom Laborzettel. Leer lassen, wenn unbekannt.'), feld('kalium', 'Kalium (mmol/l)', zahlAttr, 'z. B. 4,2'))),
+    h('fieldset', { klasse: 'karte stapel' }, h('legend', {}, 'Allergien'), haken('allergien', ALLERGIEN), text('allergienText', 'Weitere Allergien', 'Mit Komma trennen, z. B. Novalgin, Clindamycin.'), h('div', { klasse: 'haken' }, h('label', {}, h('input', { type: 'checkbox', checked: p.keineAllergien, onchange: e => setze('keineAllergien', e.target.checked) }), 'Nachgefragt: keine Allergien bekannt'))),
+    h('fieldset', { klasse: 'karte stapel' }, h('legend', {}, 'Erkrankungen und Besonderheiten'), haken('diagnosen', DIAGNOSEN), text('diagnosenText', 'Weitere Erkrankungen', 'Nur zur Information – wird nicht automatisch geprüft.')),
+    h('fieldset', { klasse: 'karte' }, text('notiz', 'Notizen')), h('button', { type: 'button', klasse: 'haupt', style: 'justify-self:start', onclick: () => { S.reiter = 'pruefung'; zeichne(); scrollTo(0, 0); } }, 'Weiter zu den Medikamenten')));
+}
+
+/* ---------- Blatt: Medikamente und Prüfung ---------- */
+const RHYTHMUS = { taeglich: 'Täglich', bedarf: 'Bei Bedarf', woechentlich: 'Einmal pro Woche', anders: 'Anderer Rhythmus' };
+function dosisText(m) {
+  const teile = [m.staerke && `${m.staerke} ${m.einheit}`];
+  if (m.rhythmus === 'taeglich') { const z = [m.morgens, m.mittags, m.abends, m.nachts]; teile.push(z.some(Boolean) ? z.map(x => x || '0').join('–') : 'Dosis noch eintragen'); } else teile.push(RHYTHMUS[m.rhythmus] + (m.rhythmus === 'bedarf' && m.maxProTag ? `, höchstens ${m.maxProTag}× am Tag` : ''));
+  return teile.filter(Boolean).join(' · ');
+}
+const wirkstoffText = m => m.typ === 'frei' ? 'Nicht in der Datenbank – wird nicht geprüft' : stoffeVon(m).map(s => s.name).join(' + ');
+function mittelKarte(p, m, offen) {
+  const zeile = h('small', {}), sub = wirkstoffText(m), form = h('form', { onsubmit: e => e.preventDefault() });
+  const setze = (feld, wert) => { m[feld] = wert; speichern(); zeile.textContent = dosisText(m); zeichneErgebnis(p); };
+  const ein = (feld, text, attr) => h('label', {}, text, h('input', { autocomplete: 'off', inputmode: 'text', value: m[feld], 'aria-invalid': String(feld !== 'notiz' && !!m[feld] && zahl(m[feld]) == null), oninput: e => { setze(feld, e.target.value.trim()); e.target.setAttribute('aria-invalid', String(!!m[feld] && zahl(m[feld]) == null)); }, ...attr }));
+  const auswahl = (feld, text, opt, danach) => h('label', {}, text, h('select', { onchange: e => { setze(feld, e.target.value); danach?.(); } }, opt.map(([v, t]) => { const o = h('option', { value: v }, t); o.selected = m[feld] === v; return o; })));
+  const baue = () => form.replaceChildren(h('div', { klasse: 'felder' }, ein('staerke', 'Stärke'), auswahl('einheit', 'Einheit', ['mg', 'µg', 'g', 'IE', 'ml', 'Tropfen', 'Hub', 'Stück'].map(x => [x, x])), auswahl('rhythmus', 'Einnahme', Object.entries(RHYTHMUS), baue)),
+    m.rhythmus === 'taeglich' && h('div', { klasse: 'felder zeiten' }, ein('morgens', 'Morgens'), ein('mittags', 'Mittags'), ein('abends', 'Abends'), ein('nachts', 'Nachts')) || '', m.rhythmus === 'bedarf' && ein('maxProTag', 'Höchstens wie oft am Tag?') || '',
+    ein('notiz', 'Notiz (z. B. Grund, Wochentag, seit wann)', { inputmode: 'text', oninput: e => { m.notiz = e.target.value; speichern(); } }), h('button', { type: 'button', klasse: 'gefahr', style: 'justify-self:start', onclick: () => { p.medikamente = p.medikamente.filter(x => x !== m); speichern(); zeichne(); } }, 'Mittel entfernen'));
+  baue(); zeile.textContent = dosisText(m);
+  return h('details', { klasse: 'mittel', open: offen }, h('summary', {}, m.typ === 'frei' && h('span', { klasse: 'sx', style: 'color:var(--r0)' }, sym('x')), h('div', {}, h('b', {}, m.name), sub !== m.name && h('small', {}, sub), zeile), h('span', { klasse: 'auf' }, 'Bearbeiten')), form);
+}
+function blattPruefung(p, ziel, offenId) {
+  let treffer = [], wahl = 0;
+  const liste = h('ul', { klasse: 'vorschlag', role: 'listbox', id: 'vorschlag', hidden: true });
+  const feld = h('input', { type: 'text', id: 'mittelsuche', autocomplete: 'off', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'vorschlag', placeholder: 'z. B. Ibuprofen oder Marcumar', oninput: () => { wahl = 0; suche(); }, onkeydown: e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (treffer.length) { wahl = (wahl + (e.key === 'ArrowDown' ? 1 : -1) + treffer.length) % treffer.length; zeige(); } }
+    else if (e.key === 'Enter') { e.preventDefault(); if (treffer[wahl]) nimm(treffer[wahl]); } else if (e.key === 'Escape') { treffer = []; zeige(); } }, onblur: () => setTimeout(() => { liste.hidden = true; }, 150), onfocus: () => suche() });
+  function suche() { const t = feld.value.trim(); treffer = t.length < 2 ? [] : [...sucheMittel(t), { typ: 'frei', ref: '', name: t, zusatz: 'Steht nicht in der Liste? So aufnehmen – wird NICHT geprüft' }]; zeige(); }
+  function zeige() { liste.hidden = !treffer.length; feld.setAttribute('aria-expanded', String(!!treffer.length)); liste.replaceChildren(...treffer.map((x, i) => h('li', { role: 'option', id: 'v' + i, klasse: x.typ === 'frei' && 'frei', 'aria-selected': String(i === wahl), onmousedown: e => { e.preventDefault(); nimm(x); } }, x.typ === 'frei' ? `„${x.name}“` : x.name, h('small', {}, x.zusatz)))); if (treffer.length) { feld.setAttribute('aria-activedescendant', 'v' + wahl); liste.children[wahl].scrollIntoView({ block: 'nearest' }); } else feld.removeAttribute('aria-activedescendant'); }
+  function nimm(x) { const m = leeresMittel({ typ: x.typ, ref: x.ref, name: x.name }); if (x.ref === 'methotrexat') m.rhythmus = 'woechentlich'; if (x.ref === 'levothyroxin') m.einheit = 'µg'; if (x.ref === 'insulin') m.einheit = 'IE'; p.medikamente.unshift(m); speichern(); zeichneListe(); blattPruefung(p, ziel, m.id); $('#mittelsuche').focus(); }
+  ziel.replaceChildren(h('button', { type: 'button', id: 'kurzlage', onclick: () => $('#ergebnis').scrollIntoView({ behavior: 'smooth' }) }), h('div', { klasse: 'zwei' },
+    h('section', { klasse: 'karte stapel' }, h('h2', {}, `Medikamente (${p.medikamente.length})`), h('div', { klasse: 'suche' }, h('label', { for: 'mittelsuche' }, 'Medikament hinzufügen'), feld, liste), h('p', { klasse: 'hilfe' }, 'Bitte alles eintragen: auch rezeptfreie Mittel, Pflanzliches, Vitamine, Sprays und Pflaster.'), p.medikamente.map(m => mittelKarte(p, m, m.id === offenId))),
+    h('section', { id: 'ergebnis', klasse: 'stapel', 'aria-label': 'Ergebnis der Prüfung' })));
+  zeichneErgebnis(p);
+}
+const stufeText = b => b.stufe === 4 ? (b.art === 'paar' ? 'Nicht kombinieren' : b.art === 'dosis' ? 'Dosis gefährlich' : 'Nicht anwenden') : { 3: 'Kritisch – ärztlich klären', 2: 'Vorsicht', 1: 'Hinweis' }[b.stufe];
+const befundKarte = b => h('article', { klasse: 'befund s' + b.stufe, 'data-mittel': b.medIds.join(' ') }, h('span', { klasse: 'marke' }, sym(b.stufe), stufeText(b)), b.stoffe.length > 0 && h('p', { klasse: 'stoffe' }, b.stoffe.join('  +  ')), h('h3', {}, b.titel), h('p', {}, b.text), h('p', { klasse: 'tun' }, h('b', {}, 'Was tun: '), b.tun));
+function lage(p, r) {
+  if (!p.medikamente.length) return h('div', { klasse: 'lage s0' }, sym(0), h('div', {}, h('h2', {}, 'Noch keine Medikamente eingetragen'), h('p', {}, 'Unter „Medikament hinzufügen“ das erste Mittel suchen und auswählen.')));
+  const n = s => r.befunde.filter(b => b.stufe === s).length, offen = r.ungeprueft.length, mz = (z, e, m) => `${z} ${z === 1 ? e : m}`;
+  const titel = r.hoechste === 4 ? 'So nicht anwenden – bitte dringend klären' : r.hoechste === 3 ? 'Kritische Punkte – bitte ärztlich klären' : r.hoechste === 2 ? 'Vorsicht bei einigen Punkten' : r.hoechste === 1 ? 'Nur kleinere Hinweise gefunden' : offen ? 'Prüfung unvollständig' : 'Keine Probleme in der Datenbank gefunden';
+  const text = r.hoechste ? [n(4) && mz(n(4), 'schwerer Punkt', 'schwere Punkte'), n(3) && mz(n(3), 'kritischer Punkt', 'kritische Punkte'), n(2) && `${n(2)}× Vorsicht`, n(1) && mz(n(1), 'Hinweis', 'Hinweise')].filter(Boolean).join(' · ') : 'Das ist keine Garantie: Die Datenbank enthält nicht alle Wechselwirkungen.';
+  return h('div', { klasse: 'lage s' + (r.hoechste || (offen ? 'x' : 0)), role: 'status' }, sym(r.hoechste || (offen ? 'x' : 0)), h('div', {}, h('h2', {}, titel), h('p', {}, text)));
+}
+const unbekanntKarte = r => r.ungeprueft.length > 0 && h('article', { klasse: 'befund sx' }, h('span', { klasse: 'marke' }, sym('x'), 'Nicht geprüft'), h('p', { klasse: 'stoffe' }, r.ungeprueft.map(m => m.name).join(', ')), h('p', {}, 'Diese Mittel kennt die App nicht. Sie wurden mit keinem anderen Mittel verglichen.'), h('p', { klasse: 'tun' }, h('b', {}, 'Was tun: '), 'Wirkstoff von der Packung ablesen und danach suchen – oder in der Apotheke prüfen lassen.'));
+const lueckenKarte = r => r.luecken.length > 0 && h('section', { klasse: 'karte' }, h('h2', {}, 'Was noch fehlt oder nicht geprüft wurde'), h('ul', { klasse: 'luecken' }, r.luecken.map(l => h('li', {}, l))));
+const ZEICHEN = { 4: '✕', 3: '!!', 2: '!', 1: 'i' };
+function gitter(p, r) {
+  const ms = p.medikamente; if (ms.length < 2) return null;
+  const frei = new Set(r.ungeprueft.map(m => m.id));
+  const springe = (a, b) => { const k = [...document.querySelectorAll('#ergebnis .befund[data-mittel]')].find(x => { const l = x.dataset.mittel.split(' '); return l.includes(a) && l.includes(b); }); if (k) { k.scrollIntoView({ block: 'center', behavior: 'smooth' }); k.classList.add('blink'); setTimeout(() => k.classList.remove('blink'), 1800); } };
+  return h('section', { klasse: 'karte' }, h('h2', { style: 'margin-bottom:.6rem' }, 'Was verträgt sich womit?'), h('div', { klasse: 'rollen' }, h('table', { klasse: 'gitter' }, h('thead', {}, h('tr', {}, h('th', {}, 'Mittel'), ms.map((m, i) => h('th', { klasse: 'nr', scope: 'col', title: m.name }, String(i + 1))))),
+    h('tbody', {}, ms.map((a, i) => h('tr', {}, h('th', { scope: 'row' }, `${i + 1}. ${a.name}`), ms.map(b => { if (a === b) return h('td', { klasse: 'leer', 'aria-label': 'dasselbe Mittel' }, '·'); if (frei.has(a.id) || frei.has(b.id)) return h('td', { klasse: 'leer', title: 'Nicht geprüft' }, '?'); const s = r.matrix[a.id + '|' + b.id]; return s ? h('td', { klasse: 's' + s }, h('button', { type: 'button', title: `${a.name} + ${b.name}: Einzelheiten zeigen`, 'aria-label': `${a.name} und ${b.name}: Stufe ${['', 'Hinweis', 'Vorsicht', 'Kritisch', 'Nicht kombinieren'][s]}`, onclick: () => springe(a.id, b.id) }, ZEICHEN[s])) : h('td', { klasse: 'leer', title: 'Kein Treffer in der Datenbank' }, '–'); })))))),
+    h('div', { klasse: 'legende' }, [[4, 'nicht kombinieren'], [3, 'kritisch'], [2, 'Vorsicht'], [1, 'Hinweis (z. B. Abstand)']].map(([s, t]) => h('span', { klasse: 's' + s }, h('b', {}, ZEICHEN[s]), t)), h('span', { klasse: 's0' }, h('b', {}, '–'), 'kein Treffer in der Datenbank'), h('span', { klasse: 's0' }, h('b', {}, '?'), 'nicht geprüft')));
+}
+function zeichneErgebnis(p) {
+  const r = pruefen(p), ziel = $('#ergebnis'); if (!ziel) return;
+  // Schmale Bildschirme: Ergebnis steht unter der Medikamentenliste, deshalb oben eine Kurzfassung
+  const oben = lage(p, r), kurz = $('#kurzlage'); kurz.hidden = !p.medikamente.length; kurz.className = oben.className;
+  kurz.replaceChildren(oben.querySelector('svg'), h('span', {}, h('b', {}, oben.querySelector('h2').textContent), h('small', {}, 'Ergebnis ansehen')));
+  ziel.replaceChildren(...[lage(p, r), unbekanntKarte(r), gitter(p, r), ...r.befunde.map(befundKarte), lueckenKarte(r)].filter(Boolean));
+}
+
+/* ---------- Blatt: Einnahme und Kontrollen ---------- */
+const hinweisTabelle = r => h('div', { klasse: 'rollen' }, h('table', {}, h('thead', {}, h('tr', {}, ['Mittel', 'Einnahme', 'Kontrollen', 'Warnzeichen'].map(t => h('th', { scope: 'col' }, t)))), h('tbody', {}, r.hinweise.map(x => h('tr', {}, h('th', { scope: 'row' }, x.med.name), x.bekannt ? ['e', 'k', 'w'].map(a => h('td', {}, x[a].join(' ') === '' ? '–' : x[a].map(t => h('div', {}, t)))) : h('td', { colspan: 3 }, 'Nicht in der Datenbank – bitte Beipackzettel beachten.'))))));
+function blattHinweise(p, ziel) {
+  ziel.replaceChildren(p.medikamente.length ? h('div', { klasse: 'karte stapel' }, h('h2', {}, 'Worauf bei den einzelnen Mitteln zu achten ist'), hinweisTabelle(pruefen(p)), h('p', { klasse: 'hilfe' }, 'Auswahl der wichtigsten Punkte. Vollständige Angaben stehen im Beipackzettel.')) : h('div', { klasse: 'karte leerbild' }, h('p', {}, 'Noch keine Medikamente eingetragen.')));
+}
+
+/* ---------- Drucken ---------- */
+function drucken(p) {
+  const r = pruefen(p), f = r.fakten, zeit = new Date().toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+  $('#druck').replaceChildren(h('h1', {}, `Medikamenten-Prüfung: ${p.name || 'Ohne Namen'}`), h('p', {}, `${p.geburt ? 'Geboren ' + p.geburt.split('-').reverse().join('.') + ' · ' : ''}${$('#werte').textContent} · Ausdruck vom ${zeit}`),
+    h('p', {}, h('b', {}, 'Allergien: '), [...[...f.allergien].map(a => ALLERGIEN[a]), p.allergienText].filter(Boolean).join(', ') || (p.keineAllergien ? 'keine bekannt' : 'nicht angegeben')), h('p', {}, h('b', {}, 'Erkrankungen: '), [...[...f.diag].map(a => DIAGNOSEN[a]), p.diagnosenText].filter(Boolean).join(', ') || 'nicht angegeben'),
+    h('table', {}, h('thead', {}, h('tr', {}, ['Mittel', 'Wirkstoff', 'Dosierung (morgens–mittags–abends–nachts)', 'Notiz'].map(t => h('th', {}, t)))), h('tbody', {}, p.medikamente.map(m => h('tr', {}, h('td', {}, m.name), h('td', {}, wirkstoffText(m)), h('td', {}, dosisText(m)), h('td', {}, m.notiz))))),
+    h('h2', {}, 'Ergebnis'), lage(p, r), unbekanntKarte(r) || '', ...r.befunde.map(befundKarte), lueckenKarte(r) || '', h('h2', {}, 'Einnahme und Kontrollen'), hinweisTabelle(r),
+    h('p', {}, h('b', {}, 'Wichtig: '), 'Erstellt mit Medi-Check. Die Datenbank ist unvollständig und nicht fachlich geprüft. Kein Ersatz für die Prüfung durch Ärztin/Arzt oder Apotheke. Medikamente nicht eigenmächtig absetzen.'));
+  print();
+}
+
+/* ---------- Start ---------- */
+function menue(auf = !$('#menue').classList.contains('offen')) { $('#menue').classList.toggle('offen', auf); $('#menueknopf').setAttribute('aria-expanded', String(auf)); }
+document.body.append(h('div', { id: 'sperre' }), h('div', { id: 'app', hidden: true },
+  h('header', { id: 'kopf' }, h('div', { klasse: 'logo' }, sym('logo'), 'Medi-Check'), h('button', { type: 'button', id: 'menueknopf', 'aria-expanded': 'false', 'aria-controls': 'menue', onclick: () => menue() }, 'Menü'), h('div', { id: 'menue', onclick: () => menue(false) }, h('button', { type: 'button', onclick: ueber }, 'Über die Daten'), h('button', { type: 'button', onclick: sichern }, 'Sicherung speichern'), h('button', { type: 'button', onclick: einlesen }, 'Sicherung einlesen')), h('button', { type: 'button', onclick: () => sperren() }, 'Sperren')),
+  h('nav', { id: 'leiste', 'aria-label': 'Patienten' }, h('button', { type: 'button', klasse: 'haupt', onclick: neuerPatient }, 'Neuer Patient'), h('input', { id: 'patsuche', type: 'search', placeholder: 'Patient suchen', 'aria-label': 'Patient suchen', autocomplete: 'off', oninput: zeichneListe }), h('ul', { id: 'patliste' })),
+  h('main', {}, h('p', { id: 'speicherfehler', klasse: 'warnband fehler', role: 'alert', hidden: true }, 'Speichern hat nicht geklappt! Bitte jetzt nicht schließen und „Sicherung speichern“ versuchen bzw. Speicherplatz des Browsers prüfen.'), h('p', { klasse: 'warnband' }, h('b', {}, 'Hilfsmittel, kein Ersatz für Arzt oder Apotheke. '), 'Kein Treffer heißt nicht, dass eine Kombination sicher ist. Medikamente nie eigenmächtig absetzen.'), h('div', { id: 'inhalt' }))), h('div', { id: 'druck' }));
+if (!globalThis.crypto?.subtle) $('#sperre').append(h('form', {}, h('div', { klasse: 'logo' }, sym('logo'), 'Medi-Check'), h('p', {}, h('b', {}, 'Bitte im normalen Browser öffnen.')), location.protocol === 'http:' ? h('p', {}, 'Diese Adresse ist nicht sicher verbunden. Bitte die Adresse mit „https://“ am Anfang verwenden.') : h('p', {}, 'Dieses Vorschaufenster kann die Patientendaten nicht verschlüsseln. Öffne den Ordner im Windows-Explorer und starte „Medi-Check.html“ mit einem Doppelklick (Edge, Chrome oder Firefox).'))); else zeigeSperre();
+})();
+
+// Nur in der Handy-Version: Installieren, Betrieb ohne Internet, Aktualisieren
+(() => {
+  const el = (tag, text, ...kinder) => { const e = document.createElement(tag); if (text) e.textContent = text; e.append(...kinder); return e; };
+  const installiert = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  if (!installiert) {
+    const kasten = el('section'); kasten.id = 'handy';
+    const schritte = (...t) => el('ol', '', ...t.map(x => el('li', x)));
+    kasten.append(el('h2', 'Zuerst als App installieren'));
+    if (iPhone) kasten.append(schritte('In Safari auf das Teilen-Symbol tippen (Kästchen mit Pfeil).', '„Zum Home-Bildschirm“ wählen.', 'Medi-Check über das neue Symbol starten und erst dort das Passwort festlegen.'), el('p', 'Wichtig: Safari und die installierte App speichern getrennt. Was du hier in Safari einträgst, fehlt später in der App.'));
+    else {
+      const anleitung = schritte('Im Browser-Menü (⋮) „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.', 'Medi-Check über das neue Symbol starten.');
+      kasten.append(anleitung);
+      addEventListener('beforeinstallprompt', e => {
+        e.preventDefault(); const k = el('button', 'App installieren'); k.type = 'button'; k.className = 'haupt';
+        k.onclick = async () => { e.prompt(); if ((await e.userChoice).outcome === 'accepted') kasten.replaceChildren(el('p', 'Installiert. Bitte über das neue Symbol starten.')); };
+        anleitung.replaceWith(k);
+      }, { once: true });
+    }
+    document.querySelector('#sperre').before(kasten);
+  }
+
+  navigator.storage?.persist?.().catch(() => {}); // bittet den Browser, die Daten nicht von selbst zu löschen
+  if (!('serviceWorker' in navigator)) return;
+  let neuLaden = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (neuLaden) location.reload(); });
+  const melde = arbeiter => {
+    if (document.querySelector('#neu')) return;
+    const knopf = el('button', 'Jetzt aktualisieren'), leiste = el('div', '', el('span', 'Eine neue Version ist da.'), knopf);
+    leiste.id = 'neu'; leiste.setAttribute('role', 'status'); knopf.type = 'button';
+    knopf.onclick = () => { neuLaden = true; arbeiter.postMessage('aktivieren'); };
+    document.body.append(leiste);
+  };
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    if (reg.waiting && navigator.serviceWorker.controller) melde(reg.waiting);
+    reg.addEventListener('updatefound', () => { const a = reg.installing; a?.addEventListener('statechange', () => { if (a.state === 'installed' && navigator.serviceWorker.controller) melde(a); }); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+})();
+
+</script></body></html>
